@@ -49,7 +49,7 @@ matching practice file, then do the lab.
 | 4 | [`sc-500/04-posture-and-monitoring.md`](sc-500/04-posture-and-monitoring.md) | Defender for Cloud, MCSB, multicloud, EASM, Sentinel basics (20–25%) |
 | 5 | [`sc-500/05-cheatsheet.md`](sc-500/05-cheatsheet.md) | Decision tables — "which service when", night-before review |
 
-Practice: [`sc-500/practice/`](sc-500/practice/) — one file per domain, plus a full 50-question mock.
+Practice: [`sc-500/practice/`](sc-500/practice/) — one file per domain, plus a full 40-question mock exam with a case study.
 
 ### SC-200
 
@@ -83,3 +83,25 @@ service in these notes, be able to answer three questions:
 
 If you can answer those three for ~60 services, you will pass both exams. The practice questions in
 this repo are built to test exactly that.
+
+---
+
+## Sources and currency
+
+Both blueprints moved in mid-2026, so anything written before then is unreliable:
+
+- **SC-500** went GA in **July 2026** and replaced **AZ-500**, which retired **31 August 2026**.
+- **SC-200**'s study guide was **restructured in July 2026** from a product-based to a process-based
+  blueprint, and Domain 1 grew to 40–45%.
+
+These notes were compiled in **September 2026** from Microsoft's published exam blueprints, the
+SC-500T00-A and SC-200T00-A course outlines, and Microsoft product documentation for Defender,
+Sentinel, Purview, Entra and Foundry.
+
+**Verify the objective list on Microsoft Learn the week you book** — these are young blueprints and
+Microsoft revises them without much notice:
+
+- SC-500 study guide: `https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-500`
+- SC-200 study guide: `https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-200`
+
+If a detail here conflicts with Microsoft Learn, Microsoft Learn wins.
