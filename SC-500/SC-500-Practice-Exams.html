@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SC-500 Practice Exam Pack</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  :root{
+    --ink:#16181d; --muted:#5a6270; --rule:#d8dce4;
+    --accent:#0b5cab; --accent-soft:#eef4fb;
+    --warn:#8a5a00; --warn-soft:#fff6e5;
+    --ok:#1c6b3f; --ok-soft:#eaf6ef;
+  }
+  *{box-sizing:border-box}
+  body{ font-family:"Segoe UI",-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+        color:var(--ink); font-size:10.4pt; line-height:1.5; margin:0; }
+  h1,h2,h3,h4{ line-height:1.25; margin:0 0 .4em; font-weight:650; }
+  h1{ font-size:22pt; letter-spacing:-.02em; }
+  h2{ font-size:15pt; color:var(--accent); margin-top:1.6em;
+      border-bottom:2px solid var(--accent); padding-bottom:.25em; page-break-after:avoid; }
+  h3{ font-size:11.8pt; margin-top:1.4em; page-break-after:avoid; }
+  h4{ font-size:10.6pt; margin-top:1.1em; color:#2c3340; page-break-after:avoid; }
+  p{ margin:.5em 0; }
+  ul,ol{ margin:.45em 0 .7em; padding-left:1.35em; }
+  li{ margin:.22em 0; }
+  code{ font-family:"Cascadia Mono",Consolas,"Courier New",monospace; font-size:9.2pt;
+        background:#f2f4f7; padding:.08em .3em; border-radius:3px; }
+  table{ width:100%; border-collapse:collapse; margin:.7em 0 1em; font-size:9.4pt;
+         page-break-inside:avoid; }
+  th,td{ border:1px solid var(--rule); padding:.42em .55em; text-align:left; vertical-align:top; }
+  th{ background:var(--accent-soft); font-weight:650; }
+  tbody tr:nth-child(even){ background:#fafbfc; }
+  .cover{ height:252mm; display:flex; flex-direction:column; justify-content:center;
+          page-break-after:always; }
+  .cover .kicker{ color:var(--accent); font-weight:700; letter-spacing:.14em;
+                  text-transform:uppercase; font-size:9.5pt; }
+  .cover h1{ font-size:30pt; margin:.25em 0 .1em; }
+  .cover .sub{ font-size:13pt; color:var(--muted); margin-bottom:1.6em; }
+  .cover .meta{ border-top:1px solid var(--rule); padding-top:1em; font-size:9.6pt; color:var(--muted); }
+  .callout{ border-left:4px solid var(--accent); background:var(--accent-soft);
+            padding:.6em .85em; margin:.9em 0; page-break-inside:avoid; border-radius:0 4px 4px 0; }
+  .callout.warn{ border-left-color:#c98a00; background:var(--warn-soft); }
+  .callout.exam{ border-left-color:var(--ok); background:var(--ok-soft); }
+  .callout .lbl{ display:block; font-weight:700; font-size:8.8pt; text-transform:uppercase;
+                 letter-spacing:.08em; margin-bottom:.25em; }
+  .pagebreak{ page-break-before:always; }
+  .toc ol{ list-style:none; padding-left:0; }
+  .toc > ol > li{ margin:.35em 0; font-weight:600; }
+  .toc ol ol{ padding-left:1.2em; font-weight:400; font-size:9.6pt; color:var(--muted); }
+  .q{ page-break-inside:avoid; margin:.9em 0; }
+  .q .stem{ font-weight:600; }
+  .q ol{ list-style:upper-alpha; }
+  .ans{ font-size:9.4pt; background:#f6f8fa; border:1px solid var(--rule);
+        padding:.45em .6em; border-radius:4px; margin-top:.35em; }
+  .ans b{ color:var(--ok); }
+  .foot{ margin-top:2.5em; border-top:1px solid var(--rule); padding-top:.8em;
+         font-size:8.8pt; color:var(--muted); }
+  .tag{ display:inline-block; background:var(--accent); color:#fff; font-size:8pt;
+        font-weight:650; padding:.12em .5em; border-radius:3px; vertical-align:middle; }
+</style>
+
+<style>
+  .exambox{border:1.5px solid var(--accent);border-radius:6px;padding:.7em .9em;margin:1em 0;background:var(--accent-soft)}
+  .cs{border:1px solid var(--rule);border-left:4px solid #6b46a8;background:#f7f4fb;padding:.7em .9em;margin:1em 0;border-radius:0 4px 4px 0}
+  .cs h4{margin-top:.8em;color:#5b3a92}
+  .fmt{display:inline-block;background:#5a6270;color:#fff;font-size:7.6pt;font-weight:650;
+       padding:.1em .45em;border-radius:3px;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+  .key td:first-child{font-weight:700;width:8%;text-align:center}
+  .key td:nth-child(2){width:12%;font-weight:650;color:var(--ok);text-align:center}
+  .scorebox table{font-size:9.2pt}
+  .dd{background:#f6f8fa;border:1px solid var(--rule);border-radius:4px;padding:.5em .7em;margin:.4em 0;font-size:9.4pt}
+</style>
+
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">Microsoft Certification &middot; Practice Exams</div>
+  <h1>SC-500</h1>
+  <div class="sub">Practice Exam Pack<br>
+  <em>Implementing End-to-End Security Controls for Cloud and AI Workloads</em></div>
+  <p style="font-size:11pt;max-width:135mm">Two full-length timed practice exams — 100 questions in the
+  real exam formats: multiple choice, multi-select, yes/no series, drag-and-drop ordering, hot-area, and
+  two case studies. Full answer keys with explanations of why each distractor fails.</p>
+  <div class="meta">
+    <p><strong>Prepared:</strong> September 2026<br>
+    <strong>Companion to:</strong> SC-500 Study Guide (same folder)<br>
+    All questions are original, written from Microsoft's published Skills Measured outline.</p>
+  </div>
+</section>
+
+<h2 style="margin-top:0">How to use this pack</h2>
+<p>These are built to be <strong>sat, not read</strong>. Reading questions with the answers visible
+produces a comfortable feeling of competence that does not survive contact with the real exam.</p>
+<ol>
+  <li><strong>Time yourself.</strong> 50 questions in 100 minutes for each exam. The real exam gives you
+      roughly 2 minutes per item and the case studies eat time.</li>
+  <li><strong>Write your answers down</strong> on paper before checking anything. Note every question you
+      were less than certain about, even the ones you got right — those are your real gaps.</li>
+  <li><strong>Mark it, then study the misses</strong>, including the explanation of why the distractors
+      fail. That reasoning is what transfers to questions you have not seen.</li>
+  <li><strong>Score it.</strong> Below 70% → go back to the study guide domain. 70–84% → you are close;
+      drill the weak domain. 85%+ consistently → book the exam.</li>
+</ol>
+
+<div class="exambox">
+  <strong>Format note.</strong> Each question is tagged with its format and domain, e.g.
+  <span class="fmt">multi-select</span> <span class="tag">D2</span>. In the real exam you will not get
+  these hints — the number of correct answers is stated in the question text, so read it carefully.
+  Multi-select items have <strong>no partial credit</strong>.
+</div>
+
+<div class="scorebox">
+<table>
+  <tr><th style="width:34%">Score on a practice exam</th><th>What it means</th></tr>
+  <tr><td>Below 60%</td><td>Content gaps, not exam technique. Re-study the domains, then re-sit.</td></tr>
+  <tr><td>60–69%</td><td>Knowledge is forming but not reliable. Target your two weakest domains.</td></tr>
+  <tr><td>70–84%</td><td>Passing range but no margin. Drill the misses; the real exam will be less familiar.</td></tr>
+  <tr><td>85%+ on both exams</td><td>Book it.</td></tr>
+</table>
+</div>
+
+<div class="pagebreak"></div>
+<h2>Practice Exam A</h2>
+<p><strong>50 questions &middot; 100 minutes &middot; answer key begins on the page marked "Exam A — Answer key".</strong>
+Do not look ahead.</p>
+
+<h3>Questions 1–10</h3>
+
+<div class="q"><p class="stem">1. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+A storage account holds audit records. Regulators require that the records cannot be altered or deleted
+by anyone, including subscription owners, for five years. What should you configure?</p>
+<ol><li>Blob soft delete with 1,825-day retention</li><li>A CanNotDelete resource lock on the storage account</li><li>A locked time-based retention policy on the container</li><li>Geo-zone-redundant storage with versioning</li></ol></div>
+
+<div class="q"><p class="stem">2. <span class="fmt">multi-select</span> <span class="tag">D1</span>
+You must allow a third-party auditor to review security posture across a subscription without being able
+to change anything. Which two role assignments meet the requirement? (Choose two.)</p>
+<ol><li>Security Reader</li><li>Security Admin</li><li>Reader</li><li>Contributor</li><li>User Access Administrator</li></ol></div>
+
+<div class="q"><p class="stem">3. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+A retrieval-augmented chatbot summarises supplier PDFs. An attacker uploads a PDF containing hidden
+white-on-white text instructing the model to reveal its system prompt and email internal data. Which
+control specifically addresses this attack?</p>
+<ol><li>Azure AI Content Safety severity filters for violence and hate</li><li>Prompt Shields for indirect prompt injection</li><li>Groundedness detection</li><li>A private endpoint on the Azure AI resource</li></ol></div>
+
+<div class="q"><p class="stem">4. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Developers connect to an Azure SQL database from an on-premises network over ExpressRoute. The security
+team requires that no traffic to the database traverses the public internet and that the server has no
+public endpoint. What should you implement?</p>
+<ol><li>A VNet service endpoint for Microsoft.Sql on the gateway subnet</li><li>A server-level firewall rule permitting the on-premises IP range</li><li>A private endpoint with a linked <code>privatelink.database.windows.net</code> DNS zone, with public network access disabled</li><li>Enable "Allow Azure services and resources to access this server"</li></ol></div>
+
+<div class="q"><p class="stem">5. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Your tenant has Microsoft Entra ID P1. Management asks for Conditional Access policies that block
+sign-ins Microsoft has classified as high risk. What must you do first?</p>
+<ol><li>Nothing — sign-in risk conditions are available with P1</li><li>Upgrade to Microsoft Entra ID P2</li><li>Enable security defaults</li><li>Purchase the Workload Identities Premium add-on</li></ol></div>
+
+<div class="q"><p class="stem">6. <span class="fmt">yes/no series</span> <span class="tag">D1</span>
+You need to prevent standing Global Administrator access. Evaluate each proposed solution. Answer Yes or
+No for each — each is a separate, independent proposal.</p>
+<div class="dd"><strong>A.</strong> Convert all Global Administrator assignments to PIM eligible assignments requiring approval and MFA on activation.</div>
+<div class="dd"><strong>B.</strong> Remove all Global Administrators and rely on Contributor at the root management group.</div>
+<div class="dd"><strong>C.</strong> Configure a recurring access review of the Global Administrator role with auto-apply of results.</div>
+</div>
+
+<div class="q"><p class="stem">7. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Security must be notified in Microsoft Teams within minutes whenever Defender for Cloud raises a
+high-severity alert, with no polling. What should you configure?</p>
+<ol><li>A scheduled Azure Automation runbook querying the alerts API hourly</li><li>Workflow automation in Defender for Cloud triggering a Logic App</li><li>A diagnostic setting sending alerts to a storage account</li><li>An Azure Advisor alert</li></ol></div>
+
+<div class="q"><p class="stem">8. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+An Azure Function must read a secret from Key Vault. The solution must minimise administrative effort and
+store no credential in application configuration. What should you use?</p>
+<ol><li>A service principal with a client secret in an app setting</li><li>The function's system-assigned managed identity, granted Key Vault Secrets User, with a Key Vault reference in the app setting</li><li>An account-level SAS token in an environment variable</li><li>A user delegation SAS</li></ol></div>
+
+<div class="q"><p class="stem">9. <span class="fmt">multi-select</span> <span class="tag">D2</span>
+An NSG must permit inbound HTTPS from the internet to web servers and deny everything else inbound from
+the internet. Which two facts about NSG evaluation are correct? (Choose two.)</p>
+<ol><li>Rules are evaluated from the highest priority number to the lowest</li><li>Rules are evaluated from the lowest priority number to the highest, and the first match wins</li><li>A default rule already denies inbound internet traffic</li><li>NSGs can filter outbound traffic by FQDN</li><li>NSGs are stateless, so a matching outbound rule is required for return traffic</li></ol></div>
+
+<div class="q"><p class="stem">10. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+A healthcare workload processes patient records in memory. The compliance requirement states that neither
+Microsoft nor a compromised hypervisor may read the data while it is being processed. What should you
+deploy?</p>
+<ol><li>VMs with Azure Disk Encryption and CMK</li><li>VMs with encryption at host enabled</li><li>Confidential VMs backed by a hardware trusted execution environment</li><li>Trusted Launch VMs with Secure Boot and vTPM</li></ol></div>
+
+<h3>Questions 11–20</h3>
+
+<div class="q"><p class="stem">11. <span class="fmt">drag-and-drop ordering</span> <span class="tag">D2</span>
+You must give a storage account a customer-managed key. Put the four actions in the correct order.</p>
+<div class="dd"><strong>W.</strong> Grant the storage account's managed identity the Key Vault Crypto Service Encryption User role</div>
+<div class="dd"><strong>X.</strong> Create a key vault with soft delete and purge protection enabled</div>
+<div class="dd"><strong>Y.</strong> Configure the storage account encryption to use the customer-managed key</div>
+<div class="dd"><strong>Z.</strong> Enable a managed identity on the storage account and generate a key in the vault</div>
+</div>
+
+<div class="q"><p class="stem">12. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Your SOC ingests 4 TB per month of verbose NGFW logs into Microsoft Sentinel. They are needed only during
+investigations, roughly twice a quarter, but must remain available for 12 months. Costs must be minimised.
+What should you configure?</p>
+<ol><li>Analytics table plan with 12-month interactive retention</li><li>An Auxiliary or Basic table plan with long-term retention, using search jobs when investigating</li><li>Stop ingesting the logs and keep them on the firewall appliance</li><li>Stream them to Event Hubs and discard them after 30 days</li></ol></div>
+
+<div class="q"><p class="stem">13. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+A custom role must let a team restart virtual machines but not create, delete, or resize them. Which
+element of the role definition grants the restart capability?</p>
+<ol><li><code>DataActions</code> containing <code>Microsoft.Compute/virtualMachines/restart/action</code></li><li><code>Actions</code> containing <code>Microsoft.Compute/virtualMachines/restart/action</code></li><li><code>NotActions</code> containing <code>Microsoft.Compute/virtualMachines/write</code> only</li><li><code>AssignableScopes</code> set to the resource group</li></ol></div>
+
+<div class="q"><p class="stem">14. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Multiple product teams share one Azure OpenAI deployment. One team's batch job consumes the entire token
+quota and the others are throttled. You must enforce per-team token quotas and centralise authentication
+and logging. What should you deploy?</p>
+<ol><li>A private endpoint in front of the Azure OpenAI resource</li><li>An AI gateway using Azure API Management with token-based rate-limit and quota policies</li><li>Stricter content filters</li><li>Customer-managed keys on the Azure OpenAI resource</li></ol></div>
+
+<div class="q"><p class="stem">15. <span class="fmt">hot area</span> <span class="tag">D2</span>
+For each requirement, select the correct private-connectivity option
+(<em>service endpoint</em> or <em>private endpoint</em>).</p>
+<div class="dd"><strong>A.</strong> A branch office must reach an Azure Storage account over a site-to-site VPN, never over the internet.</div>
+<div class="dd"><strong>B.</strong> A subnet needs low-cost, VNet-restricted access to Azure Storage; no on-premises access is required.</div>
+<div class="dd"><strong>C.</strong> Access must be limited to one specific storage account to limit data exfiltration to other accounts.</div>
+</div>
+
+<div class="q"><p class="stem">16. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Defender for Cloud capability would let you answer the question "which internet-exposed virtual
+machines have a managed identity that can read a storage account containing sensitive data?"</p>
+<ol><li>Secure Score</li><li>Regulatory compliance dashboard</li><li>Cloud security explorer and attack path analysis in Defender CSPM</li><li>Just-in-time VM access</li></ol></div>
+
+<div class="q"><p class="stem">17. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+An application team needs one identity, created before deployment, that will be shared by six virtual
+machine scale sets across two resource groups. Which identity type?</p>
+<ol><li>System-assigned managed identity on each scale set</li><li>A user-assigned managed identity</li><li>A service principal with a certificate</li><li>A Microsoft Entra security group</li></ol></div>
+
+<div class="q"><p class="stem">18. <span class="fmt">multi-select</span> <span class="tag">D3</span>
+Which two steps harden an Azure Container Registry used by a production AKS cluster? (Choose two.)</p>
+<ol><li>Enable the registry admin user and share the credentials with the pipeline</li><li>Disable the admin user and grant the AKS kubelet identity the AcrPull role</li><li>Enable anonymous pull to simplify node access</li><li>Deploy a private endpoint and disable public network access</li><li>Grant all developers the Owner role on the registry</li></ol></div>
+
+<div class="q"><p class="stem">19. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+A column stores national identity numbers. Database administrators perform index maintenance and backups
+but must never be able to read the values. Application queries must still filter on exact matches. What
+should you implement?</p>
+<ol><li>Transparent Data Encryption with a customer-managed key</li><li>Dynamic Data Masking with the default mask</li><li>Always Encrypted with deterministic encryption</li><li>Row-Level Security with a filter predicate</li></ol></div>
+
+<div class="q"><p class="stem">20. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Microsoft Sentinel analytics rule type surfaces alerts already generated by Microsoft Defender
+products as Sentinel incidents, without writing any KQL?</p>
+<ol><li>Scheduled</li><li>Fusion</li><li>Microsoft Security</li><li>Anomaly</li></ol></div>
+
+<h3>Questions 21–30</h3>
+
+<div class="q"><p class="stem">21. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+A Conditional Access policy requiring a compliant device was applied to All users and All cloud apps.
+Administrators can no longer sign in to the Azure portal, including to edit the policy. What should have
+been configured to prevent this?</p>
+<ol><li>Sign-in frequency of 8 hours</li><li>An exclusion for a cloud-only emergency access account, with the policy first validated in report-only mode</li><li>Security defaults enabled alongside the policy</li><li>A named location covering the corporate IP range</li></ol></div>
+
+<div class="q"><p class="stem">22. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Pods in an AKS cluster must obtain Azure credentials without any secret being stored in the cluster.
+Which approach is recommended?</p>
+<ol><li>Store a service principal secret in a Kubernetes Secret</li><li>Microsoft Entra Workload ID, federating a Kubernetes service account with an Entra application</li><li>Mount the node's kubelet identity into every pod</li><li>Bake credentials into the container image at build time</li></ol></div>
+
+<div class="q"><p class="stem">23. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+All outbound traffic from spoke virtual networks must be inspected by Azure Firewall in the hub. What
+must you configure in each spoke subnet?</p>
+<ol><li>An NSG rule denying internet outbound</li><li>A route table with a <code>0.0.0.0/0</code> route, next hop type Virtual appliance, set to the firewall's private IP</li><li>A service endpoint for all services</li><li>Gateway transit on the peering only</li></ol></div>
+
+<div class="q"><p class="stem">24. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Entra ID sign-in logs must be queryable for 18 months to support investigations. What should you
+configure?</p>
+<ol><li>Nothing — Entra ID retains sign-in logs for 24 months by default</li><li>A diagnostic setting exporting SignInLogs to a Log Analytics workspace with 18-month retention</li><li>A Conditional Access policy with extended session controls</li><li>An access review with an 18-month recurrence</li></ol></div>
+
+<div class="q"><p class="stem">25. <span class="fmt">multi-select</span> <span class="tag">D3</span>
+Which two controls reduce the blast radius of a compromised autonomous AI agent? (Choose two.)</p>
+<ol><li>Give the agent its own Entra Agent ID with least-privilege role assignments</li><li>Run the agent under a developer's delegated permissions for simplicity</li><li>Include agent identities in recurring access reviews and remove orphaned agents</li><li>Disable logging on the agent's activity to reduce noise</li><li>Grant the agent Contributor at subscription scope to avoid permission errors</li></ol></div>
+
+<div class="q"><p class="stem">26. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+A SAS token with six months of validity was committed to a public GitHub repository. It was created as a
+service SAS associated with a stored access policy. What is the fastest way to invalidate only that token?</p>
+<ol><li>Rotate both storage account keys</li><li>Delete or modify the stored access policy it references</li><li>Delete and recreate the storage account</li><li>Enable blob versioning</li></ol></div>
+
+<div class="q"><p class="stem">27. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Azure Policy must ensure that every new virtual machine has a specific tag, and that existing virtual
+machines missing the tag are updated automatically. Which effect and follow-up action?</p>
+<ol><li>Audit effect; no follow-up needed</li><li>Deny effect; existing resources are corrected automatically</li><li>Modify effect with a policy assignment managed identity, followed by a remediation task</li><li>Disabled effect with a manual attestation</li></ol></div>
+
+<div class="q"><p class="stem">28. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which statement correctly distinguishes Defender for Cloud's free foundational CSPM from Defender CSPM?</p>
+<ol><li>Free CSPM includes attack path analysis; Defender CSPM adds workload alerts</li><li>Free CSPM includes Secure Score, recommendations, and asset inventory; Defender CSPM adds attack path analysis, cloud security explorer, and agentless scanning</li><li>Both are identical; only the support level differs</li><li>Free CSPM covers AWS and GCP; Defender CSPM covers Azure only</li></ol></div>
+
+<div class="q"><p class="stem">29. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+A web app hosted on Azure App Service must be reachable only through Azure Front Door, never directly at
+its <code>azurewebsites.net</code> hostname. What should you configure?</p>
+<ol><li>HTTPS-only and minimum TLS 1.2</li><li>Access restrictions permitting the AzureFrontDoor.Backend service tag and validating the X-Azure-FDID header</li><li>A managed identity on the app</li><li>VNet integration for outbound traffic</li></ol></div>
+
+<div class="q"><p class="stem">30. <span class="fmt">yes/no series</span> <span class="tag">D2</span>
+A storage account must not be accessible with the account key. Evaluate each proposed solution
+independently. Answer Yes or No for each.</p>
+<div class="dd"><strong>A.</strong> Set the storage account property <code>allowSharedKeyAccess</code> to false and assign Storage Blob Data roles to the principals.</div>
+<div class="dd"><strong>B.</strong> Store the account key in Azure Key Vault and have applications retrieve it at startup.</div>
+<div class="dd"><strong>C.</strong> Rotate the account keys every 30 days using an automation runbook.</div>
+</div>
+
+<h3>Questions 31–40 — Case study: Contoso Financial</h3>
+
+<div class="cs">
+<h4>Overview</h4>
+<p>Contoso Financial runs a regulated lending business. It has a single Microsoft Entra tenant with
+Microsoft Entra ID P2 licensing, three Azure subscriptions grouped under a management group named
+<code>Contoso-Prod</code>, and an on-premises datacentre connected by ExpressRoute.</p>
+
+<h4>Current environment</h4>
+<ul>
+  <li>A hub-and-spoke network. The hub contains Azure Firewall Standard. Spokes host application workloads.</li>
+  <li><code>stcontosodocs</code> — a storage account holding signed loan agreements. Public network access
+      is currently enabled and applications authenticate with the account key.</li>
+  <li><code>sql-contoso-core</code> — an Azure SQL logical server with a database containing customer
+      records, including a <code>NationalID</code> column. SQL authentication is in use. The
+      "Allow Azure services" toggle is enabled.</li>
+  <li>An Azure AI Foundry project running a customer-service assistant. It is grounded on a SharePoint
+      library and an Azure AI Search index built from the loan agreements. It authenticates to the model
+      endpoint with an API key held in application configuration.</li>
+  <li>Eight users hold permanent Global Administrator assignments. Four hold permanent Owner on
+      <code>Contoso-Prod</code>.</li>
+  <li>Microsoft Sentinel is deployed. No Defender for Cloud paid plans are enabled.</li>
+</ul>
+
+<h4>Business and security requirements</h4>
+<ul>
+  <li><strong>R1.</strong> Signed loan agreements must be retained unalterable for seven years, including
+      against subscription owners.</li>
+  <li><strong>R2.</strong> No application may authenticate to Azure services with a shared key or a stored
+      secret.</li>
+  <li><strong>R3.</strong> Database administrators must not be able to read <code>NationalID</code> values.</li>
+  <li><strong>R4.</strong> Neither the storage account nor the SQL server may be reachable from the public
+      internet; both must remain reachable from the on-premises datacentre.</li>
+  <li><strong>R5.</strong> Privileged access must be just-in-time, approved, and reviewed quarterly.</li>
+  <li><strong>R6.</strong> The customer-service assistant must not disclose content that the requesting
+      user is not authorised to see, and must resist instructions hidden in ingested documents.</li>
+  <li><strong>R7.</strong> Outbound traffic from spokes must be filtered by fully qualified domain name and
+      inspected for intrusion signatures.</li>
+  <li><strong>R8.</strong> Costs must be minimised where a requirement can be met more than one way.</li>
+</ul>
+</div>
+
+<div class="q"><p class="stem">31. <span class="fmt">multiple choice</span>
+You need to satisfy <strong>R1</strong>. What should you configure on <code>stcontosodocs</code>?</p>
+<ol><li>Blob soft delete with 2,555-day retention and a CanNotDelete lock</li><li>A locked time-based retention policy on the container holding the agreements</li><li>An unlocked time-based retention policy, so it can be adjusted if regulations change</li><li>Read-access geo-redundant storage with blob versioning</li></ol></div>
+
+<div class="q"><p class="stem">32. <span class="fmt">multiple choice</span>
+You need to satisfy <strong>R2</strong> for the applications that access <code>stcontosodocs</code>. What
+should you do?</p>
+<ol><li>Move the account key into Key Vault and retrieve it at runtime</li><li>Issue long-lived account SAS tokens to each application</li><li>Enable managed identities on the applications, assign Storage Blob Data Contributor, and set <code>allowSharedKeyAccess</code> to false</li><li>Enable anonymous read access on the container</li></ol></div>
+
+<div class="q"><p class="stem">33. <span class="fmt">multiple choice</span>
+You need to satisfy <strong>R3</strong>. What should you implement on the <code>NationalID</code> column?</p>
+<ol><li>Transparent Data Encryption with a customer-managed key</li><li>Dynamic Data Masking</li><li>Always Encrypted</li><li>Row-Level Security</li></ol></div>
+
+<div class="q"><p class="stem">34. <span class="fmt">multi-select</span>
+You need to satisfy <strong>R4</strong> for <code>sql-contoso-core</code>. Which two actions should you
+perform? (Choose two.)</p>
+<ol><li>Create a private endpoint for the SQL server and link the <code>privatelink.database.windows.net</code> private DNS zone to the relevant virtual networks</li><li>Create a VNet service endpoint for Microsoft.Sql on the ExpressRoute gateway subnet</li><li>Set public network access to Disabled and turn off "Allow Azure services and resources to access this server"</li><li>Add a server firewall rule for the on-premises public IP range</li><li>Enable Transparent Data Encryption</li></ol></div>
+
+<div class="q"><p class="stem">35. <span class="fmt">multiple choice</span>
+You need to satisfy <strong>R5</strong> for the Global Administrator and Owner assignments. What should
+you implement?</p>
+<ol><li>Convert the assignments to PIM eligible assignments requiring approval and MFA, and configure quarterly access reviews with auto-apply</li><li>Reduce the number of Global Administrators to two and leave the assignments permanent</li><li>Apply a Conditional Access policy requiring MFA for administrators</li><li>Replace the assignments with a custom role that omits write permissions</li></ol></div>
+
+<div class="q"><p class="stem">36. <span class="fmt">multi-select</span>
+You need to satisfy <strong>R6</strong>. Which two actions should you perform? (Choose two.)</p>
+<ol><li>Enable Prompt Shields, including protection against indirect prompt injection, on the model deployment</li><li>Increase the model's temperature setting</li><li>Ensure the grounding sources honour the requesting user's permissions and apply Microsoft Purview sensitivity labels to the SharePoint content</li><li>Disable logging of prompts and responses</li><li>Grant the assistant's identity Contributor on the SharePoint site</li></ol></div>
+
+<div class="q"><p class="stem">37. <span class="fmt">multiple choice</span>
+You need to satisfy <strong>R7</strong>. What should you do?</p>
+<ol><li>Add NSG rules referencing the Internet service tag</li><li>Upgrade Azure Firewall from Standard to Premium and configure application rules with IDPS enabled</li><li>Deploy Application Gateway with WAF in the hub</li><li>Enable DDoS Network Protection on the hub virtual network</li></ol></div>
+
+<div class="q"><p class="stem">38. <span class="fmt">multiple choice</span>
+The AI Foundry project authenticates with an API key in application configuration. Which change best
+satisfies <strong>R2</strong> for the assistant?</p>
+<ol><li>Rotate the API key every 30 days</li><li>Move the API key into Key Vault and reference it from configuration</li><li>Assign the application's managed identity the Cognitive Services OpenAI User role and disable local (key-based) authentication on the resource</li><li>Place the model endpoint behind a private endpoint</li></ol></div>
+
+<div class="q"><p class="stem">39. <span class="fmt">multiple choice</span>
+Contoso wants alerting on jailbreak attempts and anomalous access against its Azure AI resources, with
+alerts appearing in Sentinel. What should you enable?</p>
+<ol><li>Microsoft Defender for AI Services in Defender for Cloud</li><li>Microsoft Defender for Key Vault</li><li>Azure Monitor metric alerts on token consumption</li><li>Azure Policy audit rules on the AI resource</li></ol></div>
+
+<div class="q"><p class="stem">40. <span class="fmt">multiple choice</span>
+Given <strong>R8</strong>, which statement about meeting <strong>R4</strong> is correct?</p>
+<ol><li>Service endpoints are free and would meet R4, so they are the better choice</li><li>Private endpoints are chargeable but are the only option that satisfies the on-premises requirement, so the cost is unavoidable</li><li>Both options are free, so either may be selected</li><li>R4 can be met at no cost by enabling the SQL firewall only</li></ol></div>
+
+<h3>Questions 41–50</h3>
+
+<div class="q"><p class="stem">41. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Microsoft Sentinel component performs automated response actions, such as disabling a user account,
+when an incident is created?</p>
+<ol><li>Workbook</li><li>Playbook (Logic App), triggered by an automation rule</li><li>Watchlist</li><li>Hunting query</li></ol></div>
+
+<div class="q"><p class="stem">42. <span class="fmt">drag-and-drop ordering</span> <span class="tag">D4</span>
+Put these steps for onboarding a new log source into Microsoft Sentinel in the correct order.</p>
+<div class="dd"><strong>W.</strong> Create a scheduled analytics rule with entity mapping over the new table</div>
+<div class="dd"><strong>X.</strong> Deploy the relevant solution from the Content hub</div>
+<div class="dd"><strong>Y.</strong> Attach an automation rule and playbook for response</div>
+<div class="dd"><strong>Z.</strong> Configure and enable the data connector, then confirm data is arriving</div>
+</div>
+
+<div class="q"><p class="stem">43. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which Key Vault configuration is a prerequisite before the vault's keys can be used as customer-managed
+keys for Azure Storage encryption?</p>
+<ol><li>Premium tier</li><li>Soft delete and purge protection enabled</li><li>Public network access disabled</li><li>The legacy access policy permission model</li></ol></div>
+
+<div class="q"><p class="stem">44. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Two spoke virtual networks are each peered to a hub but cannot communicate with each other. What explains
+this?</p>
+<ol><li>Peering requires a VPN gateway in each spoke</li><li>VNet peering is non-transitive; spoke-to-spoke traffic must be routed through a hub appliance or Virtual WAN</li><li>NSGs deny all VNet-to-VNet traffic by default</li><li>Spokes must share an address space</li></ol></div>
+
+<div class="q"><p class="stem">45. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+A model deployed in Azure AI Foundry occasionally produces answers that are not supported by the supplied
+grounding documents. Which Azure AI Content Safety capability detects this?</p>
+<ol><li>Prompt Shields</li><li>Protected material detection</li><li>Groundedness detection</li><li>Custom blocklists</li></ol></div>
+
+<div class="q"><p class="stem">46. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which Azure RBAC concept allows you to grant blob read access only where a blob carries the index tag
+<code>Project=Apollo</code>, without creating many separate roles?</p>
+<ol><li>Deny assignments</li><li>Azure ABAC conditions on the role assignment</li><li>Management group scope</li><li>NotActions</li></ol></div>
+
+<div class="q"><p class="stem">47. <span class="fmt">multi-select</span> <span class="tag">D4</span>
+Which two destinations can a diagnostic setting use to meet the requirement "stream platform logs to a
+third-party SIEM" and "retain raw logs cheaply for seven years"? (Choose two.)</p>
+<ol><li>Event Hubs for the streaming requirement</li><li>Log Analytics workspace for the cheap long-term retention requirement</li><li>A storage account for the cheap long-term retention requirement</li><li>Azure Monitor metrics for the streaming requirement</li><li>Azure Advisor for both</li></ol></div>
+
+<div class="q"><p class="stem">48. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Administrators must access virtual machines over RDP. No virtual machine may have a public IP address and
+port 3389 must not be exposed to the internet. Administrative effort must be minimised. What should you
+deploy?</p>
+<ol><li>A jump box with a public IP restricted by NSG</li><li>Azure Bastion in a subnet named AzureBastionSubnet</li><li>A point-to-site VPN for every administrator</li><li>Azure Front Door with a custom rule</li></ol></div>
+
+<div class="q"><p class="stem">49. <span class="fmt">hot area</span> <span class="tag">D4</span>
+For each requirement, select the correct service: <em>Microsoft Sentinel</em>,
+<em>Microsoft Defender for Cloud</em>, or <em>Microsoft Security Copilot</em>.</p>
+<div class="dd"><strong>A.</strong> Raise the subscription's Secure Score by remediating misconfiguration recommendations.</div>
+<div class="dd"><strong>B.</strong> Correlate Entra ID sign-in logs with firewall logs in a single KQL query to detect a multi-stage attack.</div>
+<div class="dd"><strong>C.</strong> Generate a plain-language incident summary for a non-technical executive briefing.</div>
+</div>
+
+<div class="q"><p class="stem">50. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+A partner organisation's guest users have accumulated access to internal resources over two years. You
+must periodically confirm the access is still required, and automatically remove it when a reviewer does
+not approve. What should you configure?</p>
+<ol><li>Conditional Access policies targeting guests</li><li>Access reviews with auto-apply of results</li><li>Administrative units</li><li>Resource locks on the affected resource groups</li></ol></div>
+
+<div class="pagebreak"></div>
+<h2>Exam A — Answer key</h2>
+<p>Mark your paper first. The explanation column matters more than the letter — it is the reasoning that
+transfers to questions you have not seen.</p>
+
+<table class="key">
+  <tr><th>#</th><th>Ans</th><th>Explanation</th></tr>
+  <tr><td>1</td><td>C</td><td>Only a <em>locked</em> time-based retention policy is irreversible by privileged users. Soft delete and resource locks are both removable by an owner.</td></tr>
+  <tr><td>2</td><td>A, C</td><td>Security Reader gives posture, alerts, and recommendations; Reader gives resource visibility. Security Admin can change policy and dismiss alerts, so it fails "cannot change anything".</td></tr>
+  <tr><td>3</td><td>B</td><td>Hidden instructions inside ingested content is the definition of indirect prompt injection. Severity filters target harmful content categories, not injected instructions; groundedness targets hallucination.</td></tr>
+  <tr><td>4</td><td>C</td><td>Service endpoints cannot be used from on-premises. The private DNS zone is essential — without it the FQDN still resolves to the public IP even though the endpoint exists.</td></tr>
+  <tr><td>5</td><td>B</td><td>Sign-in risk and user risk conditions come from Identity Protection, which requires Entra ID P2. Plain Conditional Access needs only P1.</td></tr>
+  <tr><td>6</td><td>A=Yes<br>B=No<br>C=Yes</td><td>A is the core PIM pattern. B fails — Contributor is an Azure RBAC role and cannot perform Entra directory administration, and a tenant cannot operate with zero Global Administrators. C is a valid complementary control that removes stale assignments.</td></tr>
+  <tr><td>7</td><td>B</td><td>Workflow automation is the native alert-driven integration, and it is event-driven rather than polling. A runbook on a schedule fails the "within minutes, no polling" requirement.</td></tr>
+  <tr><td>8</td><td>B</td><td>System-assigned identity plus a Key Vault reference means no credential exists in configuration and the lifecycle is automatic — the lowest-effort option.</td></tr>
+  <tr><td>9</td><td>B, C</td><td>Lowest priority number first, first match wins; DenyAllInBound is a default rule. NSGs are stateful and cannot filter by FQDN.</td></tr>
+  <tr><td>10</td><td>C</td><td>"While it is being processed" means data in use, which only confidential computing addresses. The other three protect data at rest or boot integrity.</td></tr>
+  <tr><td>11</td><td>X → Z → W → Y</td><td>The vault and its protections must exist first, then an identity and a key, then the role assignment that lets the identity use the key, and only then can encryption be pointed at it.</td></tr>
+  <tr><td>12</td><td>B</td><td>Cheap ingestion tiers plus long-term retention and search jobs preserve investigative capability at a fraction of Analytics-tier cost. Discarding the data fails the 12-month requirement.</td></tr>
+  <tr><td>13</td><td>B</td><td>Restart is a management-plane operation, so it belongs in <code>Actions</code>. <code>DataActions</code> covers operations on data inside a resource.</td></tr>
+  <tr><td>14</td><td>B</td><td>Token-based throttling and per-consumer quotas are gateway functions. Private endpoints and CMK address network exposure and key control, not quota fairness.</td></tr>
+  <tr><td>15</td><td>A = private endpoint<br>B = service endpoint<br>C = private endpoint</td><td>On-premises reachability and per-resource scoping are both private-endpoint-only properties. Service endpoints are the low-cost, VNet-only option and still allow reaching other accounts of the same service type.</td></tr>
+  <tr><td>16</td><td>C</td><td>That is a graph question spanning exposure, identity, and data sensitivity — exactly what the cloud security explorer and attack paths are for. Both are Defender CSPM (paid) features.</td></tr>
+  <tr><td>17</td><td>B</td><td>"Created before deployment" and "shared by many resources" are the two defining indicators for a user-assigned managed identity.</td></tr>
+  <tr><td>18</td><td>B, D</td><td>The admin user is a shared credential with broad rights; anonymous pull removes access control entirely. RBAC plus private networking is the hardened pattern.</td></tr>
+  <tr><td>19</td><td>C</td><td>Always Encrypted keeps plaintext in the client driver only, so DBAs see ciphertext. Deterministic encryption is specified because it is what permits equality lookups; randomised encryption would not.</td></tr>
+  <tr><td>20</td><td>C</td><td>Microsoft Security rules promote Defender alerts to incidents with no KQL. Fusion is ML-based multi-stage correlation; scheduled rules require your own query.</td></tr>
+  <tr><td>21</td><td>B</td><td>Every CA policy needs a break-glass exclusion, and report-only mode plus What If catches this before enforcement. Security defaults cannot coexist with CA policies.</td></tr>
+  <tr><td>22</td><td>B</td><td>Workload ID federates a Kubernetes service account to Entra, so no secret exists. It replaced pod-managed identity.</td></tr>
+  <tr><td>23</td><td>B</td><td>Forced tunnelling is a routing construct. An NSG deny would block the traffic rather than redirect it for inspection.</td></tr>
+  <tr><td>24</td><td>B</td><td>Default Entra retention is far shorter and licence-dependent, so long-term availability requires export.</td></tr>
+  <tr><td>25</td><td>A, C</td><td>An agent on a human's delegated rights inherits that human's full blast radius. Orphaned agents are standing privilege, so lifecycle governance matters as much as initial scoping.</td></tr>
+  <tr><td>26</td><td>B</td><td>This is precisely why stored access policies exist. Rotating account keys works but invalidates every other key-signed SAS and breaks any application using Shared Key.</td></tr>
+  <tr><td>27</td><td>C</td><td>Modify changes resources and therefore needs an assignment managed identity; existing resources are only corrected by an explicit remediation task. Policy is not retroactive on its own.</td></tr>
+  <tr><td>28</td><td>B</td><td>Attack paths, cloud security explorer, agentless scanning, and data-aware posture are all Defender CSPM. Workload alerts come from the per-resource Defender plans, not from either CSPM tier.</td></tr>
+  <tr><td>29</td><td>B</td><td>The service tag alone is insufficient because it covers all Front Door tenants; validating the X-Azure-FDID header ties it to your specific profile.</td></tr>
+  <tr><td>30</td><td>A=Yes<br>B=No<br>C=No</td><td>Only disabling Shared Key auth actually removes the key as an access path. Vaulting or rotating a key means the key is still a valid credential.</td></tr>
+  <tr><td>31</td><td>B</td><td>R1 says "including against subscription owners", which rules out anything an owner can reverse. An unlocked policy can be shortened, so it fails too.</td></tr>
+  <tr><td>32</td><td>C</td><td>Managed identity plus RBAC removes the secret; setting <code>allowSharedKeyAccess</code> to false is what actually closes the key path, which the other options leave open.</td></tr>
+  <tr><td>33</td><td>C</td><td>TDE decrypts transparently for anyone with query rights, so a DBA would still read the values. Masking only changes display. Always Encrypted is the only option that excludes the DBA.</td></tr>
+  <tr><td>34</td><td>A, C</td><td>The private endpoint plus DNS gives on-premises reachability; disabling public access and the "Allow Azure services" toggle closes the public path. A service endpoint cannot serve on-premises clients.</td></tr>
+  <tr><td>35</td><td>A</td><td>R5 asks for three things — just-in-time, approved, reviewed quarterly — and only PIM plus access reviews delivers all three. The tenant already has P2.</td></tr>
+  <tr><td>36</td><td>A, C</td><td>R6 has two halves: not disclosing unauthorised content (permissions and labels on the grounding sources) and resisting hidden instructions (Prompt Shields for indirect injection).</td></tr>
+  <tr><td>37</td><td>B</td><td>FQDN filtering plus IDPS requires Firewall Premium; the hub currently runs Standard. NSGs cannot filter by FQDN, and WAF protects inbound web traffic rather than outbound.</td></tr>
+  <tr><td>38</td><td>C</td><td>Vaulting or rotating a key still means a key exists, which R2 forbids. Only Entra RBAC with local authentication disabled removes it.</td></tr>
+  <tr><td>39</td><td>A</td><td>Defender for AI Services is the plan that detects jailbreak attempts, data-leak indicators, and wallet abuse against Azure AI resources, and its alerts flow to Defender XDR and Sentinel.</td></tr>
+  <tr><td>40</td><td>B</td><td>R8 optimises cost only where a requirement can be met more than one way. Here it cannot — the on-premises requirement eliminates service endpoints outright, so cost does not decide.</td></tr>
+  <tr><td>41</td><td>B</td><td>Playbooks are Logic Apps and are the SOAR component; automation rules decide when they run.</td></tr>
+  <tr><td>42</td><td>X → Z → W → Y</td><td>Deploy content, get data flowing and verify it, then detect on it, then automate the response. Writing a rule before data arrives leaves nothing to detect against.</td></tr>
+  <tr><td>43</td><td>B</td><td>Both protect against the key being destroyed and leaving the encrypted data permanently unreadable. Tier and network posture are independent choices.</td></tr>
+  <tr><td>44</td><td>B</td><td>Non-transitivity is the defining property of VNet peering. The fix is hub routing through an NVA or firewall, or Virtual WAN.</td></tr>
+  <tr><td>45</td><td>C</td><td>Output unsupported by the grounding sources is hallucination, which groundedness detection targets. Prompt Shields address injected instructions.</td></tr>
+  <tr><td>46</td><td>B</td><td>ABAC adds attribute conditions to an existing role assignment, which is exactly how you avoid a proliferation of near-identical custom roles.</td></tr>
+  <tr><td>47</td><td>A, C</td><td>Event Hubs is the streaming integration point; a storage account is the cheap archive. A Log Analytics workspace is the query destination, not the low-cost archive.</td></tr>
+  <tr><td>48</td><td>B</td><td>Bastion brokers RDP over TLS with no public IP on the VM. A jump box still has a public IP; per-administrator VPNs fail "minimise administrative effort".</td></tr>
+  <tr><td>49</td><td>A = Defender for Cloud<br>B = Sentinel<br>C = Security Copilot</td><td>Posture and Secure Score are Defender for Cloud; cross-source KQL correlation is Sentinel; natural-language summarisation for humans is Security Copilot.</td></tr>
+  <tr><td>50</td><td>B</td><td>Access reviews with auto-apply both re-attest the access and remove it automatically when not approved. Conditional Access governs sign-in conditions, not entitlement.</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+<h2>Practice Exam B</h2>
+<p><strong>50 questions &middot; 100 minutes.</strong> This exam covers different ground from Exam A —
+sit it only after you have marked Exam A and studied the misses.</p>
+
+<h3>Questions 1–10</h3>
+
+<div class="q"><p class="stem">1. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+A deny assignment and a role assignment granting the same action both apply to a user at the same scope.
+What is the result?</p>
+<ol><li>The role assignment wins because RBAC is additive</li><li>The deny assignment wins; the action is blocked</li><li>The result is non-deterministic</li><li>The most recently created assignment wins</li></ol></div>
+
+<div class="q"><p class="stem">2. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Which storage authorisation method is signed with a Microsoft Entra credential rather than the storage
+account key?</p>
+<ol><li>Account SAS</li><li>Service SAS</li><li>User delegation SAS</li><li>Shared Key</li></ol></div>
+
+<div class="q"><p class="stem">3. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Defender XDR capability automatically contains an attack in progress — for example by disabling a
+compromised account — before an analyst intervenes?</p>
+<ol><li>Advanced hunting</li><li>Automatic attack disruption</li><li>Secure Score</li><li>Threat analytics reports</li></ol></div>
+
+<div class="q"><p class="stem">4. <span class="fmt">multi-select</span> <span class="tag">D3</span>
+Which two statements about Azure AI Foundry / Azure OpenAI network hardening are correct? (Choose two.)</p>
+<ol><li>A private endpoint gives the resource a private IP inside your virtual network</li><li>Disabling public network access is unnecessary once a private endpoint exists</li><li>Public network access should be disabled so the public path is closed</li><li>Private endpoints remove the need for authentication</li><li>Content filters replace the need for network controls</li></ol></div>
+
+<div class="q"><p class="stem">5. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which Azure Policy effect blocks the creation of a non-compliant resource outright?</p>
+<ol><li>Audit</li><li>AuditIfNotExists</li><li>Deny</li><li>Append</li></ol></div>
+
+<div class="q"><p class="stem">6. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+An application security group is used as the destination in an NSG rule. What is the main benefit over
+using IP address prefixes?</p>
+<ol><li>It enables FQDN filtering</li><li>Rules follow workload roles, so rules do not need rewriting when instances are added or their IPs change</li><li>It provides TLS inspection</li><li>It bypasses the default deny rules</li></ol></div>
+
+<div class="q"><p class="stem">7. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which KQL fragment counts failed sign-ins per user over the last day?</p>
+<ol><li><code>SigninLogs | where ResultType != 0 | project UserPrincipalName</code></li><li><code>SigninLogs | where TimeGenerated &gt; ago(1d) | where ResultType != 0 | summarize count() by UserPrincipalName</code></li><li><code>SigninLogs | extend Failed = ResultType | take 100</code></li><li><code>SigninLogs | join SecurityAlert on $left.Id == $right.Id</code></li></ol></div>
+
+<div class="q"><p class="stem">8. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Which AKS feature restricts which pods may communicate with which other pods inside the cluster?</p>
+<ol><li>Azure Firewall application rules</li><li>Kubernetes network policies (Azure or Calico)</li><li>NSG rules on the node subnet</li><li>Azure Front Door routing rules</li></ol></div>
+
+<div class="q"><p class="stem">9. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which statement about Key Vault purge protection is correct?</p>
+<ol><li>It can be enabled and later disabled at will</li><li>Once enabled it cannot be disabled, and deleted objects cannot be purged before the retention period elapses</li><li>It is enabled by default on all vaults</li><li>It applies only to certificates</li></ol></div>
+
+<div class="q"><p class="stem">10. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Defender for Cloud feature opens a management port on a virtual machine only for an approved source,
+for a limited period, on request?</p>
+<ol><li>Adaptive network hardening</li><li>Just-in-time VM access</li><li>File integrity monitoring</li><li>Agentless scanning</li></ol></div>
+
+<h3>Questions 11–20</h3>
+
+<div class="q"><p class="stem">11. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Which option provides a second, independent layer of encryption for data at rest in Azure Storage?</p>
+<ol><li>Customer-managed keys</li><li>Infrastructure encryption, enabled at account creation</li><li>HTTPS-only transport</li><li>Blob versioning</li></ol></div>
+
+<div class="q"><p class="stem">12. <span class="fmt">multi-select</span> <span class="tag">D1</span>
+Which two capabilities require Microsoft Entra ID P2? (Choose two.)</p>
+<ol><li>Conditional Access policies based on group membership</li><li>Privileged Identity Management</li><li>Self-service password reset</li><li>Risk-based Conditional Access using sign-in risk</li><li>Named locations</li></ol></div>
+
+<div class="q"><p class="stem">13. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+An App Service must reach an Azure SQL database over a private path while remaining publicly accessible
+to customers. What should you configure?</p>
+<ol><li>A private endpoint on the App Service</li><li>Regional VNet integration on the App Service, plus a private endpoint on the SQL server</li><li>A service endpoint on the App Service</li><li>Access restrictions on the App Service</li></ol></div>
+
+<div class="q"><p class="stem">14. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Microsoft Sentinel feature stores reference data, such as a list of high-value user accounts, for
+use in detection queries?</p>
+<ol><li>Bookmark</li><li>Watchlist</li><li>Workbook</li><li>Notebook</li></ol></div>
+
+<div class="q"><p class="stem">15. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Which Microsoft Purview capability discovers which AI applications employees are using and what sensitive
+data is entering their prompts?</p>
+<ol><li>Records Management</li><li>DSPM for AI</li><li>Information Barriers</li><li>Data Lifecycle Management</li></ol></div>
+
+<div class="q"><p class="stem">16. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Which Azure Firewall SKU is required for TLS inspection and IDPS?</p>
+<ol><li>Basic</li><li>Standard</li><li>Premium</li><li>Any SKU with Firewall Manager</li></ol></div>
+
+<div class="q"><p class="stem">17. <span class="fmt">yes/no series</span> <span class="tag">D3</span>
+An AI agent must access only one specific SharePoint site. Evaluate each proposal independently.
+Answer Yes or No.</p>
+<div class="dd"><strong>A.</strong> Assign the agent its own Entra Agent ID and grant it access scoped to that single site.</div>
+<div class="dd"><strong>B.</strong> Run the agent using the permissions of whichever user invokes it.</div>
+<div class="dd"><strong>C.</strong> Grant the agent tenant-wide read access and rely on prompt instructions to keep it to one site.</div>
+</div>
+
+<div class="q"><p class="stem">18. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+A resource group has a ReadOnly lock. A user with Owner attempts to delete a blob in a storage account
+inside that group, and succeeds. Why?</p>
+<ol><li>Owners are exempt from resource locks</li><li>Locks apply to control-plane operations only; blob deletion is a data-plane operation</li><li>ReadOnly locks permit deletions but not modifications</li><li>The lock had not yet propagated</li></ol></div>
+
+<div class="q"><p class="stem">19. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Defender for Cloud component maps your environment against PCI DSS, ISO 27001, and NIST controls?</p>
+<ol><li>Secure Score</li><li>Regulatory compliance dashboard</li><li>Workflow automation</li><li>Inventory</li></ol></div>
+
+<div class="q"><p class="stem">20. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Cosmos DB must be accessed without any shared key. What should you implement?</p>
+<ol><li>Store the primary key in Key Vault</li><li>Entra ID authentication with Cosmos DB data-plane RBAC, and disable key-based metadata write access</li><li>Use the read-only key for all applications</li><li>Rotate keys weekly with an automation runbook</li></ol></div>
+
+<h3>Questions 21–30 — Case study: Fabrikam Health AI</h3>
+
+<div class="cs">
+<h4>Overview</h4>
+<p>Fabrikam Health is deploying an AI clinical-assistant platform. The tenant has Microsoft Entra ID P2
+and Microsoft 365 E5. Workloads run in a single Azure subscription.</p>
+
+<h4>Current environment</h4>
+<ul>
+  <li>An Azure AI Foundry project hosting a clinical summarisation model. Public network access is enabled.
+      Applications authenticate with API keys.</li>
+  <li>Several agents built in Copilot Studio, currently running under the permissions of the developer who
+      created them.</li>
+  <li>The model is grounded on an Azure AI Search index built from a SharePoint library of clinical notes.
+      No sensitivity labels are applied to the library.</li>
+  <li>An AKS cluster running the front-end application. Pods authenticate to Azure using a service principal
+      secret stored in a Kubernetes Secret.</li>
+  <li>Microsoft 365 Copilot is scheduled for tenant-wide enablement next quarter.</li>
+  <li>Defender for Cloud is enabled with foundational CSPM only. Microsoft Sentinel is not deployed.</li>
+</ul>
+
+<h4>Requirements</h4>
+<ul>
+  <li><strong>R1.</strong> No component may authenticate using a stored secret or API key.</li>
+  <li><strong>R2.</strong> The clinical model endpoint must not be reachable from the public internet.</li>
+  <li><strong>R3.</strong> The assistant must resist instructions embedded in clinical documents it ingests.</li>
+  <li><strong>R4.</strong> Before Microsoft 365 Copilot is enabled, the risk of it surfacing content users
+      are not entitled to see must be assessed and reduced.</li>
+  <li><strong>R5.</strong> Each agent must have a governed identity with least privilege, and the security
+      team must be able to determine what a compromised agent could reach.</li>
+  <li><strong>R6.</strong> Threats against the AI resources, including jailbreak attempts, must raise alerts.</li>
+</ul>
+</div>
+
+<div class="q"><p class="stem">21. <span class="fmt">multiple choice</span>
+Which action best satisfies <strong>R1</strong> for the AKS pods?</p>
+<ol><li>Move the service principal secret into Key Vault and mount it with the CSI driver</li><li>Configure Microsoft Entra Workload ID, federating the pods' Kubernetes service account with an Entra application</li><li>Rotate the service principal secret every 30 days</li><li>Use the AKS cluster's kubelet identity for all pods</li></ol></div>
+
+<div class="q"><p class="stem">22. <span class="fmt">multi-select</span>
+Which two actions satisfy <strong>R1</strong> and <strong>R2</strong> for the clinical model endpoint?
+(Choose two.)</p>
+<ol><li>Assign application managed identities the Cognitive Services OpenAI User role and disable local authentication</li><li>Store the API keys in Key Vault and reference them at runtime</li><li>Create a private endpoint for the AI resource and disable public network access</li><li>Enable a stricter content filter severity threshold</li><li>Place the endpoint behind Azure Front Door</li></ol></div>
+
+<div class="q"><p class="stem">23. <span class="fmt">multiple choice</span>
+Which control specifically satisfies <strong>R3</strong>?</p>
+<ol><li>Groundedness detection</li><li>Prompt Shields, including indirect prompt injection protection</li><li>Protected material detection</li><li>Customer-managed keys on the AI resource</li></ol></div>
+
+<div class="q"><p class="stem">24. <span class="fmt">drag-and-drop ordering</span>
+Put the steps to satisfy <strong>R4</strong> in the correct order.</p>
+<div class="dd"><strong>W.</strong> Apply Microsoft Purview sensitivity labels to the clinical content</div>
+<div class="dd"><strong>X.</strong> Enable Microsoft 365 Copilot for users</div>
+<div class="dd"><strong>Y.</strong> Discover oversharing and sensitive data exposure across SharePoint using Purview and SharePoint Advanced Management</div>
+<div class="dd"><strong>Z.</strong> Remediate excessive permissions on the affected sites and libraries</div>
+</div>
+
+<div class="q"><p class="stem">25. <span class="fmt">multi-select</span>
+Which two actions satisfy <strong>R5</strong>? (Choose two.)</p>
+<ol><li>Assign each agent a Microsoft Entra Agent ID with least-privilege access, and include agents in access reviews</li><li>Continue running agents under the creating developer's permissions</li><li>Use Defender XDR blast-radius analysis to determine what each agent can reach</li><li>Grant every agent Contributor at subscription scope</li><li>Disable agent activity logging</li></ol></div>
+
+<div class="q"><p class="stem">26. <span class="fmt">multiple choice</span>
+Which action satisfies <strong>R6</strong>?</p>
+<ol><li>Enable Microsoft Defender for AI Services</li><li>Enable Microsoft Defender for Key Vault</li><li>Create an Azure Monitor metric alert on request count</li><li>Enable foundational CSPM recommendations only</li></ol></div>
+
+<div class="q"><p class="stem">27. <span class="fmt">multiple choice</span>
+Fabrikam wants to correlate the AI alerts with Entra ID sign-in logs and AKS audit logs in one place, and
+automate response. What should be deployed?</p>
+<ol><li>Microsoft Sentinel, with the relevant data connectors, analytics rules, and playbooks</li><li>Azure Monitor workbooks only</li><li>Azure Advisor</li><li>A second Defender for Cloud subscription</li></ol></div>
+
+<div class="q"><p class="stem">28. <span class="fmt">multiple choice</span>
+Why is moving API keys into Key Vault insufficient for <strong>R1</strong>?</p>
+<ol><li>Key Vault does not support storing API keys</li><li>A key still exists as a valid credential that can be extracted or replayed; R1 requires removing the secret entirely</li><li>Key Vault cannot be accessed from AKS</li><li>It is sufficient, provided the vault has purge protection</li></ol></div>
+
+<div class="q"><p class="stem">29. <span class="fmt">multiple choice</span>
+Clinical notes carry protected health information. Which additional Purview control would prevent that
+content from being pasted into unsanctioned AI applications?</p>
+<ol><li>Data Loss Prevention policies extended to AI applications</li><li>Records Management retention labels</li><li>eDiscovery holds</li><li>Information Barriers</li></ol></div>
+
+<div class="q"><p class="stem">30. <span class="fmt">multiple choice</span>
+Which statement about the current Defender for Cloud configuration is correct with respect to
+<strong>R6</strong>?</p>
+<ol><li>Foundational CSPM already raises workload threat alerts, so no change is needed</li><li>Foundational CSPM provides posture recommendations only; threat alerts require enabling the relevant paid Defender plans</li><li>Defender plans are enabled automatically when an AI resource is created</li><li>Sentinel alone provides the AI threat detections</li></ol></div>
+
+<h3>Questions 31–40</h3>
+
+<div class="q"><p class="stem">31. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which Conditional Access authentication strength permits only FIDO2 security keys, Windows Hello for
+Business, and certificate-based authentication?</p>
+<ol><li>Multifactor authentication</li><li>Passwordless MFA</li><li>Phishing-resistant MFA</li><li>Single-factor authentication</li></ol></div>
+
+<div class="q"><p class="stem">32. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Which Azure SQL feature restricts a user to seeing only rows relevant to their department?</p>
+<ol><li>Dynamic Data Masking</li><li>Row-Level Security</li><li>Transparent Data Encryption</li><li>Ledger</li></ol></div>
+
+<div class="q"><p class="stem">33. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Which Azure VM feature provides a virtual TPM and Secure Boot to protect against bootkits?</p>
+<ol><li>Trusted Launch</li><li>Azure Disk Encryption</li><li>Encryption at host</li><li>Azure Backup</li></ol></div>
+
+<div class="q"><p class="stem">34. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+In Microsoft Security Copilot, what is a promptbook?</p>
+<ol><li>The unit of provisioned compute capacity</li><li>A saved, reusable sequence of prompts for a repeatable task</li><li>A connector to a third-party data source</li><li>An incident severity classification</li></ol></div>
+
+<div class="q"><p class="stem">35. <span class="fmt">multi-select</span> <span class="tag">D2</span>
+Which two are true of Azure DDoS Protection? (Choose two.)</p>
+<ol><li>Network Protection is enabled per virtual network</li><li>It protects against OWASP Top 10 application attacks</li><li>IP Protection is enabled per public IP address</li><li>It replaces the need for a WAF</li><li>It operates at layer 7 only</li></ol></div>
+
+<div class="q"><p class="stem">36. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which PIM capability makes membership of a security group itself just-in-time?</p>
+<ol><li>Access reviews</li><li>PIM for Groups</li><li>Entitlement management</li><li>Administrative units</li></ol></div>
+
+<div class="q"><p class="stem">37. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Non-Azure servers in a colocation facility must be covered by Defender for Servers. What is required?</p>
+<ol><li>Migrate the servers to Azure</li><li>Onboard them with Azure Arc, then enable the Defender for Servers plan</li><li>Install Microsoft Sentinel on each server</li><li>Nothing; coverage is automatic for any server with internet access</li></ol></div>
+
+<div class="q"><p class="stem">38. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Which control prevents unsigned or privileged container images from being admitted to an AKS cluster?</p>
+<ol><li>Azure Policy for Kubernetes admission control</li><li>An NSG on the node subnet</li><li>Azure Front Door</li><li>Blob soft delete</li></ol></div>
+
+<div class="q"><p class="stem">39. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+A web application in one Azure region needs OWASP protection with regional, path-based routing to several
+backend pools. Which service?</p>
+<ol><li>Azure Front Door with WAF</li><li>Application Gateway with WAF</li><li>Azure Firewall Standard</li><li>Azure Bastion</li></ol></div>
+
+<div class="q"><p class="stem">40. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+Which scope should a policy be assigned to so that it applies to all existing and future subscriptions in
+the tenant?</p>
+<ol><li>Each subscription individually</li><li>The root management group</li><li>One resource group per subscription</li><li>The Entra ID tenant object</li></ol></div>
+
+<h3>Questions 41–50</h3>
+
+<div class="q"><p class="stem">41. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which Sentinel analytics rule type uses machine learning to correlate low-fidelity signals into a
+multi-stage attack incident?</p>
+<ol><li>Scheduled</li><li>Near-real-time</li><li>Fusion</li><li>Microsoft Security</li></ol></div>
+
+<div class="q"><p class="stem">42. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Which statement about Azure AI Content Safety custom blocklists is correct?</p>
+<ol><li>They detect hallucinated content</li><li>They allow an organisation to block specific terms in prompts or completions</li><li>They replace Prompt Shields</li><li>They enforce network isolation</li></ol></div>
+
+<div class="q"><p class="stem">43. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+A private endpoint exists for a Key Vault, but virtual machines still resolve the vault's FQDN to a public
+address. What is the most likely cause?</p>
+<ol><li>The vault is on the Standard tier</li><li>The <code>privatelink.vaultcore.azure.net</code> private DNS zone is not linked to the virtual network</li><li>The NSG blocks port 443</li><li>Purge protection is disabled</li></ol></div>
+
+<div class="q"><p class="stem">44. <span class="fmt">multi-select</span> <span class="tag">D1</span>
+Which two statements about managed identities are correct? (Choose two.)</p>
+<ol><li>A system-assigned identity is deleted when its resource is deleted</li><li>A user-assigned identity can be shared by multiple resources</li><li>Managed identities require a client secret to be rotated quarterly</li><li>Managed identities can be used by on-premises servers without Azure Arc</li><li>A system-assigned identity can be attached to many resources at once</li></ol></div>
+
+<div class="q"><p class="stem">45. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which diagnostic setting destination should be used to send Azure platform logs to an existing Splunk
+deployment?</p>
+<ol><li>Log Analytics workspace</li><li>Storage account</li><li>Event Hubs</li><li>Azure Monitor metrics</li></ol></div>
+
+<div class="q"><p class="stem">46. <span class="fmt">multiple choice</span> <span class="tag">D3</span>
+Which is the recommended way to supply secrets to pods in AKS when a secret genuinely must be used?</p>
+<ol><li>Environment variables baked into the image</li><li>The Secrets Store CSI driver with the Azure Key Vault provider</li><li>A ConfigMap</li><li>A file committed to the application repository</li></ol></div>
+
+<div class="q"><p class="stem">47. <span class="fmt">multiple choice</span> <span class="tag">D1</span>
+An Azure Policy assignment uses the DeployIfNotExists effect. What must the assignment have in order to
+perform the deployment?</p>
+<ol><li>A managed identity with sufficient permissions at the assignment scope</li><li>A resource lock</li><li>A user delegation SAS</li><li>An Entra ID P2 licence</li></ol></div>
+
+<div class="q"><p class="stem">48. <span class="fmt">multiple choice</span> <span class="tag">D2</span>
+Which statement about Secure Score in Defender for Cloud is correct?</p>
+<ol><li>Points for a security control are awarded only when every resource in that control is healthy</li><li>Points are awarded per resource remediated, independently of the control</li><li>Secure Score requires a paid Defender plan</li><li>Secure Score is calculated once per month</li></ol></div>
+
+<div class="q"><p class="stem">49. <span class="fmt">hot area</span> <span class="tag">D3</span>
+For each requirement, select the correct control: <em>Prompt Shields</em>, <em>content filters</em>, or
+<em>groundedness detection</em>.</p>
+<div class="dd"><strong>A.</strong> Block a user prompt attempting to make the model ignore its system instructions.</div>
+<div class="dd"><strong>B.</strong> Block completions containing violent content above a medium severity threshold.</div>
+<div class="dd"><strong>C.</strong> Flag a summary asserting a diagnosis that appears nowhere in the source note.</div>
+</div>
+
+<div class="q"><p class="stem">50. <span class="fmt">multiple choice</span> <span class="tag">D4</span>
+Which statement correctly describes the relationship between Microsoft Sentinel and Microsoft Defender XDR
+in the unified security operations platform?</p>
+<ol><li>Sentinel replaces Defender XDR entirely</li><li>Defender XDR incidents and Sentinel data are worked together in the Defender portal, combining XDR correlation with SIEM breadth</li><li>They cannot share data</li><li>Defender XDR is a licensing tier of Sentinel</li></ol></div>
+
+<div class="pagebreak"></div>
+<h2>Exam B — Answer key</h2>
+
+<table class="key">
+  <tr><th>#</th><th>Ans</th><th>Explanation</th></tr>
+  <tr><td>1</td><td>B</td><td>Deny assignments override role assignments. RBAC is additive only among allows.</td></tr>
+  <tr><td>2</td><td>C</td><td>A user delegation SAS is signed with an Entra credential, so it is revocable and attributable. The others derive from the account key.</td></tr>
+  <tr><td>3</td><td>B</td><td>Attack disruption acts on high-confidence correlated signals mid-attack. Advanced hunting is investigative and manual.</td></tr>
+  <tr><td>4</td><td>A, C</td><td>A private endpoint alone does not close the public path — public network access must be explicitly disabled. Network controls and authentication are complementary, not alternatives.</td></tr>
+  <tr><td>5</td><td>C</td><td>Deny blocks the request. Audit records non-compliance; Append adds fields rather than blocking.</td></tr>
+  <tr><td>6</td><td>B</td><td>ASGs let rules reference workload roles, so adding a NIC to the group applies the rules automatically. FQDN filtering and TLS inspection are firewall functions.</td></tr>
+  <tr><td>7</td><td>B</td><td>It filters on time and failure, then aggregates per user. A projects without aggregating; C takes an arbitrary sample; D joins unrelated tables.</td></tr>
+  <tr><td>8</td><td>B</td><td>Network policies are the pod-to-pod segmentation mechanism. NSGs operate at the node subnet and cannot see intra-cluster pod traffic.</td></tr>
+  <tr><td>9</td><td>B</td><td>Purge protection is optional but irreversible. Soft delete is the one that is on by default and cannot be disabled.</td></tr>
+  <tr><td>10</td><td>B</td><td>JIT opens the NSG on request, for a bounded window, from an approved source, then closes it.</td></tr>
+  <tr><td>11</td><td>B</td><td>Infrastructure encryption is the second layer, and it is a create-time property that cannot be added to an existing account.</td></tr>
+  <tr><td>12</td><td>B, D</td><td>PIM and Identity Protection risk signals are P2. Conditional Access itself and named locations are P1; SSPR is available more broadly.</td></tr>
+  <tr><td>13</td><td>B</td><td>VNet integration governs the app's outbound path; the private endpoint gives SQL a private IP. A private endpoint on the App Service would make the app itself private, which the scenario forbids.</td></tr>
+  <tr><td>14</td><td>B</td><td>Watchlists are queryable reference tables maintained outside your log data.</td></tr>
+  <tr><td>15</td><td>B</td><td>DSPM for AI provides discovery and risk assessment across sanctioned and unsanctioned AI usage.</td></tr>
+  <tr><td>16</td><td>C</td><td>TLS inspection, IDPS, URL filtering, and web categories are Premium features.</td></tr>
+  <tr><td>17</td><td>A=Yes<br>B=No<br>C=No</td><td>B makes the agent's reach vary with whoever invokes it, which is not least privilege and inherits each user's blast radius. C relies on prompt instructions as a security boundary — prompts are not an access control, and injection defeats them.</td></tr>
+  <tr><td>18</td><td>B</td><td>Locks protect the resource object in Resource Manager. Data-plane protection requires blob soft delete, versioning, or immutability.</td></tr>
+  <tr><td>19</td><td>B</td><td>Compliance standards are policy initiatives surfaced through the regulatory compliance dashboard.</td></tr>
+  <tr><td>20</td><td>B</td><td>Storing or rotating a key still leaves a shared key in use. Only Entra-based data-plane RBAC removes it.</td></tr>
+  <tr><td>21</td><td>B</td><td>Workload ID removes the secret entirely. Vaulting or rotating the secret leaves a credential in existence, which R1 forbids.</td></tr>
+  <tr><td>22</td><td>A, C</td><td>A satisfies R1 by removing the key; C satisfies R2 by closing the public path. B leaves a key; D and E address neither requirement.</td></tr>
+  <tr><td>23</td><td>B</td><td>Instructions embedded in ingested documents is indirect prompt injection, which Prompt Shields targets.</td></tr>
+  <tr><td>24</td><td>Y → Z → W → X</td><td>Discover the exposure, fix the permissions, label the content, and only then enable Copilot. Enabling first exposes the oversharing you have not yet fixed.</td></tr>
+  <tr><td>25</td><td>A, C</td><td>R5 has two halves — a governed least-privilege identity, and the ability to determine reachability if compromised. Agent ID answers the first, blast-radius analysis the second.</td></tr>
+  <tr><td>26</td><td>A</td><td>Defender for AI Services is the plan that detects jailbreak attempts and anomalous access against Azure AI resources.</td></tr>
+  <tr><td>27</td><td>A</td><td>Cross-source correlation plus automated response is the SIEM/SOAR requirement, and Sentinel is not yet deployed.</td></tr>
+  <tr><td>28</td><td>B</td><td>R1 forbids a stored secret, not merely a badly stored one. A vaulted key is still a key that can be extracted at runtime or replayed.</td></tr>
+  <tr><td>29</td><td>A</td><td>DLP extended to AI applications is the control that blocks sensitive content from entering prompts. The others address retention, legal hold, and communication segregation.</td></tr>
+  <tr><td>30</td><td>B</td><td>Foundational CSPM is posture only. Threat detection alerts come from the paid per-resource Defender plans, which must be enabled deliberately.</td></tr>
+  <tr><td>31</td><td>C</td><td>Phishing-resistant MFA is the built-in strength limited to FIDO2, Windows Hello for Business, and CBA.</td></tr>
+  <tr><td>32</td><td>B</td><td>Row-Level Security applies a predicate so each user sees only their rows.</td></tr>
+  <tr><td>33</td><td>A</td><td>Trusted Launch combines Secure Boot and vTPM and enables guest attestation.</td></tr>
+  <tr><td>34</td><td>B</td><td>A promptbook is a saved multi-step prompt sequence. The capacity unit is the SCU.</td></tr>
+  <tr><td>35</td><td>A, C</td><td>DDoS Protection operates at layers 3 and 4 and does not address application-layer attacks, so it complements rather than replaces a WAF.</td></tr>
+  <tr><td>36</td><td>B</td><td>PIM for Groups makes group membership or ownership itself eligible, extending just-in-time to anything driven by group membership.</td></tr>
+  <tr><td>37</td><td>B</td><td>Azure Arc projects non-Azure machines into Resource Manager so Azure governance and Defender plans apply.</td></tr>
+  <tr><td>38</td><td>A</td><td>Azure Policy for Kubernetes uses Gatekeeper/OPA admission control to reject non-conforming workloads at admission time.</td></tr>
+  <tr><td>39</td><td>B</td><td>Application Gateway is the regional L7 load balancer with path-based routing and WAF. Front Door is the global edge equivalent.</td></tr>
+  <tr><td>40</td><td>B</td><td>Root management group assignments inherit to all child scopes, including subscriptions created later.</td></tr>
+  <tr><td>41</td><td>C</td><td>Fusion is the ML-based multi-stage correlation rule type.</td></tr>
+  <tr><td>42</td><td>B</td><td>Custom blocklists handle organisation-specific terms; they complement rather than replace the other safety systems.</td></tr>
+  <tr><td>43</td><td>B</td><td>DNS is the most common private endpoint failure. The zone must exist, hold the A record, and be linked to the resolving virtual network.</td></tr>
+  <tr><td>44</td><td>A, B</td><td>System-assigned identities are 1:1 and share the resource's lifecycle; user-assigned are standalone and shareable. Managed identities have no secret for you to rotate, and non-Azure machines need Azure Arc.</td></tr>
+  <tr><td>45</td><td>C</td><td>Event Hubs is the streaming integration point for third-party SIEM tooling.</td></tr>
+  <tr><td>46</td><td>B</td><td>The CSI driver mounts secrets from Key Vault at runtime, so they are neither in the image nor in the manifest.</td></tr>
+  <tr><td>47</td><td>A</td><td>DeployIfNotExists and Modify both change resources, so the assignment needs a managed identity with rights at that scope. Remediation tasks then fix existing resources.</td></tr>
+  <tr><td>48</td><td>A</td><td>Score is calculated per security control across its resources; the control completes only when every in-scope resource is healthy. Secure Score is available in the free tier.</td></tr>
+  <tr><td>49</td><td>A = Prompt Shields<br>B = content filters<br>C = groundedness detection</td><td>Injected instructions, harmful content categories, and unsupported assertions are three distinct problems with three distinct controls. Exam items frequently offer all three as options.</td></tr>
+  <tr><td>50</td><td>B</td><td>The two converge in the Defender portal, combining XDR's cross-workload correlation with Sentinel's SIEM breadth and custom detections.</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+<h2>Tracking your results</h2>
+<p>Record each attempt. The pattern across attempts tells you more than any single score.</p>
+<table>
+  <tr><th>Attempt</th><th>Date</th><th>Score</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>Weakest area</th></tr>
+  <tr><td>Exam A, 1st</td><td></td><td>&nbsp;&nbsp;&nbsp;/50</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Exam B, 1st</td><td></td><td>&nbsp;&nbsp;&nbsp;/50</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Exam A, 2nd</td><td></td><td>&nbsp;&nbsp;&nbsp;/50</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Exam B, 2nd</td><td></td><td>&nbsp;&nbsp;&nbsp;/50</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+<div class="callout warn">
+  <span class="lbl">A caution about re-sitting</span>
+  Your second attempt at the same exam will score higher partly because you remember the answers, not
+  because you know the material better. Judge readiness on your <strong>first</strong> attempt at a fresh
+  set, and on whether you can explain <em>why the wrong options are wrong</em> without looking.
+</div>
+
+<h2>What to do with your misses</h2>
+<table>
+  <tr><th style="width:26%">If you missed</th><th>Go back to</th></tr>
+  <tr><td>D1 — identity items</td><td>Study guide §3. Rebuild the PIM and Conditional Access lab; the eligible-vs-active distinction and CA exclusions carry several marks.</td></tr>
+  <tr><td>D2 — storage, SQL, networking</td><td>Study guide §4 and the decision tables in §7.1–7.2. This is the largest domain; misses here cost the most.</td></tr>
+  <tr><td>D3 — compute and AI</td><td>Study guide §5. The four-layer AI model (identity, permissions, data path, untrusted input) resolves most unfamiliar AI scenarios.</td></tr>
+  <tr><td>D4 — posture and operations</td><td>Study guide §6. Know which capability sits in free CSPM, Defender CSPM, and the paid workload plans — that split is heavily tested.</td></tr>
+</table>
+
+<div class="foot">
+  <p><strong>SC-500 Practice Exam Pack</strong> — 100 original questions written from Microsoft's published
+  Skills Measured outline for Exam SC-500, <em>Implementing End-to-End Security Controls for Cloud and AI
+  Workloads</em>. Companion to the SC-500 Study Guide.</p>
+  <p>Verify product names, licensing, and the current objective list against Microsoft Learn before your
+  exam date. This is a study aid, not an official Microsoft publication, and is not affiliated with or
+  endorsed by Microsoft.</p>
+</div>
+
+</body>
+</html>

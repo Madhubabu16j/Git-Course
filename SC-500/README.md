@@ -7,7 +7,8 @@ Associate).
 | File | Description |
 | --- | --- |
 | `SC-500-Study-Guide.pdf` | The guide, ready to read or print (39 pages, A4). |
-| `SC-500-Study-Guide.html` | Source. Edit this, then regenerate the PDF. |
+| `SC-500-Practice-Exams.pdf` | Two full-length practice exams, 100 questions (32 pages, A4). |
+| `*.html` | Sources. Edit these, then regenerate the PDFs. |
 
 ## Contents
 
@@ -22,14 +23,25 @@ Associate).
 9. Exam-day strategy
 10. Resources
 
+## Practice Exam Pack
+
+Two timed 50-question exams in the real exam formats — multiple choice,
+multi-select, yes/no series, drag-and-drop ordering, hot-area, and two case
+studies (Contoso Financial, Fabrikam Health AI). Full answer keys explain why
+each distractor fails.
+
+Sit them timed, on paper, 100 minutes each. Score below 70% means go back to the
+study guide; 85%+ on both means book the exam.
+
 ## Regenerating the PDF
 
 Any Chromium/Chrome install can render it:
 
 ```bash
-chrome --headless --disable-gpu --no-pdf-header-footer \
-  --print-to-pdf=SC-500-Study-Guide.pdf \
-  file://"$PWD"/SC-500-Study-Guide.html
+for f in SC-500-Study-Guide SC-500-Practice-Exams; do
+  chrome --headless --disable-gpu --no-pdf-header-footer \
+    --print-to-pdf="$f.pdf" file://"$PWD/$f.html"
+done
 ```
 
 ## Notes
