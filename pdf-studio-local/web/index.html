@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tool-select">
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo">P</span><span class="full">PDF Studio</span></div>
+    <span class="badge" id="fileBadge">No file open</span>
+    <div class="top-actions">
+      <button class="tbtn" id="openBtn">📂 Open PDF</button>
+      <button class="tbtn primary" id="saveBtn">💾 Save a copy</button>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf" hidden>
+    <input type="file" id="imgInput" accept="image/*" hidden>
+  </header>
+
+  <div class="main">
+    <nav class="rail">
+      <div class="group">
+        <h4>Tools</h4>
+        <button class="tool active" data-tool="select"><span class="ic">🖐</span>Select<span class="kbd">V</span></button>
+        <button class="tool" data-tool="edit"><span class="ic">✏️</span>Edit text<span class="kbd">E</span></button>
+        <button class="tool" data-tool="text"><span class="ic">➕</span>Add text<span class="kbd">T</span></button>
+        <button class="tool" data-tool="white"><span class="ic">⬜</span>White-out<span class="kbd">W</span></button>
+        <button class="tool" data-tool="image"><span class="ic">🖼️</span>Add image<span class="kbd">I</span></button>
+      </div>
+      <div class="group">
+        <h4>Page</h4>
+        <button class="tool ghost" id="rotateBtn"><span class="ic">🔄</span>Rotate page</button>
+        <button class="tool ghost" id="deleteBtn"><span class="ic">🗑️</span>Delete page</button>
+        <button class="tool ghost" id="undoBtn"><span class="ic">↩️</span>Undo</button>
+      </div>
+    </nav>
+
+    <section class="stage-wrap">
+      <div class="viewbar">
+        <button class="vbtn" id="prev" title="Previous page">◀</button>
+        <span class="vlabel" id="pageLabel">—</span>
+        <button class="vbtn" id="next" title="Next page">▶</button>
+        <span class="spacer"></span>
+        <button class="vbtn" id="zoomOut">−</button>
+        <span class="vlabel" id="zoomLabel" style="min-width:60px">130%</span>
+        <button class="vbtn" id="zoomIn">+</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty" id="empty">
+          <div class="empty-card">
+            <div class="empty-icon">📄</div>
+            <h3>Open a PDF to start</h3>
+            <p>Everything runs on your computer. Your file never leaves this machine.</p>
+            <button class="tbtn primary" id="openBtn2">📂 Open a PDF</button>
+          </div>
+        </div>
+        <div class="page-shell" id="pageShell" hidden>
+          <img id="pageImg" alt="page">
+          <div class="textlayer" id="textLayer"></div>
+          <div class="rubber" id="rubber" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot"></span>
+    <span id="status">Local &amp; private — nothing is uploaded.</span>
+    <span class="hint" id="hint" style="margin-left:auto">Open a PDF, then pick a tool.</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

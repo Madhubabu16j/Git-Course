@@ -1,0 +1,3 @@
+# PDF Studio (local) — dependencies. Everything else uses the Python standard library.
+PyMuPDF==1.26.5   # PDF rendering + editing engine
+Pillow==11.3.0    # image size detection for inserted images
