@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import sys
 
 import fitz  # PyMuPDF
@@ -51,6 +52,8 @@ class Editor:
         self._drag_rect_id = None
         self._pending_image = None  # path of image waiting to be placed
         self.tkimg = None
+        self._font_idx = None       # lazy index of installed fonts
+        self._inline = None         # active in-place edit box
 
         root.title("PDF Editor  (private - runs only on this computer)")
         root.geometry("1150x820")
@@ -143,6 +146,22 @@ class Editor:
         self.canvas.bind("<ButtonPress-1>", self.on_down)
         self.canvas.bind("<B1-Motion>", self.on_drag)
         self.canvas.bind("<ButtonRelease-1>", self.on_up)
+        # Mouse-wheel scrolling (Windows/Mac use <MouseWheel>; Linux uses 4/5)
+        self.canvas.bind("<MouseWheel>", self._on_wheel)
+        self.canvas.bind("<Shift-MouseWheel>", self._on_wheel_h)
+        self.canvas.bind("<Button-4>", lambda e: self.canvas.yview_scroll(-3, "units"))
+        self.canvas.bind("<Button-5>", lambda e: self.canvas.yview_scroll(3, "units"))
+        # also let the wheel work when the pointer is anywhere over the window
+        self.root.bind_all("<MouseWheel>", self._on_wheel)
+
+    def _on_wheel(self, event) -> None:
+        delta = event.delta
+        step = -3 if delta > 0 else 3
+        self.canvas.yview_scroll(step, "units")
+
+    def _on_wheel_h(self, event) -> None:
+        step = -3 if event.delta > 0 else 3
+        self.canvas.xview_scroll(step, "units")
 
     def _build_statusbar(self) -> None:
         self.status = tk.Label(self.root, text="Open a PDF to begin.",
@@ -241,6 +260,7 @@ class Editor:
     def render(self) -> None:
         if self.doc is None:
             return
+        self._cancel_inline()
         page = self.doc[self.page_no]
         pix = page.get_pixmap(matrix=fitz.Matrix(self.zoom, self.zoom), alpha=False)
         if _HAVE_PIL:
@@ -333,11 +353,98 @@ class Editor:
                 for span in line.get("spans", []):
                     if fitz.Rect(span["bbox"]).contains(point):
                         return span
-                    # keep nearest line on the same row as a fallback
                     r = fitz.Rect(span["bbox"])
                     if r.y0 - 3 <= point.y <= r.y1 + 3:
                         best = span
         return best
+
+    # -- font resolution: keep the ORIGINAL font as closely as possible ---
+    @staticmethod
+    def _strip_subset(name: str) -> str:
+        return re.sub(r"^[A-Z]{6}\+", "", name or "")
+
+    def _font_dirs(self):
+        if os.name == "nt":
+            win = os.environ.get("WINDIR", r"C:\Windows")
+            return [os.path.join(win, "Fonts")]
+        return ["/usr/share/fonts", "/Library/Fonts",
+                os.path.expanduser("~/.fonts"),
+                os.path.expanduser("~/Library/Fonts")]
+
+    def _font_index(self):
+        """Lazily index installed fonts: list of (searchkey, path)."""
+        if self._font_idx is not None:
+            return self._font_idx
+        idx = []
+        for d in self._font_dirs():
+            if not os.path.isdir(d):
+                continue
+            for root, _dirs, files in os.walk(d):
+                for fn in files:
+                    if fn.lower().endswith((".ttf", ".otf", ".ttc")):
+                        path = os.path.join(root, fn)
+                        name = fn
+                        try:
+                            name = fitz.Font(fontfile=path).name or fn
+                        except Exception:
+                            pass
+                        key = re.sub(r"[^a-z0-9]", "", (name + fn).lower())
+                        idx.append((key, path))
+        self._font_idx = idx
+        return idx
+
+    def _match_system_font(self, wanted: str, bold: bool, italic: bool):
+        base = self._strip_subset(wanted).lower()
+        for w in ("bold", "italic", "oblique", "regular", "psmt", "mt", "ps"):
+            base = base.replace(w, "")
+        base = re.sub(r"[^a-z0-9]", "", base)
+        if not base:
+            return None
+        best, best_score = None, -1
+        for key, path in self._font_index():
+            if base and base in key:
+                score = 10
+                score += 1 if (("bold" in key) == bold) else -1
+                score += 1 if (("italic" in key or "oblique" in key) == italic) else -1
+                if score > best_score:
+                    best, best_score = path, score
+        return best
+
+    def _resolve_font(self, span, new_text: str):
+        """Return (fitz.Font or None, builtin_name, how) best matching span."""
+        name = span.get("font", "") or ""
+        flags = span.get("flags", 0)
+        bold = bool(flags & 16) or "bold" in name.lower()
+        italic = bool(flags & 2) or "italic" in name.lower() or "oblique" in name.lower()
+        glyphs = [c for c in new_text if c.strip()]
+
+        # 1) try the font actually embedded for this span
+        try:
+            page = self.doc[self.page_no]
+            for ff in page.get_fonts(full=True):
+                xref, basefont = ff[0], ff[3]
+                if self._strip_subset(basefont).lower() == self._strip_subset(name).lower():
+                    _bf, _ext, _t, buf = self.doc.extract_font(xref)
+                    if buf:
+                        ef = fitz.Font(fontbuffer=buf)
+                        if all(ef.has_glyph(ord(c)) for c in glyphs):
+                            return ef, None, "embedded"
+                    break
+        except Exception:
+            pass
+
+        # 2) try the same font installed on this computer (full version)
+        try:
+            p = self._match_system_font(name, bold, italic)
+            if p:
+                sf = fitz.Font(fontfile=p)
+                if all(sf.has_glyph(ord(c)) for c in glyphs):
+                    return sf, None, "system"
+        except Exception:
+            pass
+
+        # 3) closest built-in (Helvetica/Times/Courier + bold/italic)
+        return None, self._font_from_flags(flags), "builtin"
 
     def _edit_text_at(self, cx: float, cy: float) -> None:
         pt = self._canvas_to_point(cx, cy)
@@ -345,27 +452,76 @@ class Editor:
         if not span:
             self._set_status("No text there — click directly on a line of text.")
             return
+        self._open_inline_editor(span)
+
+    def _open_inline_editor(self, span) -> None:
+        """Put an editable box ON the text so you can type/backspace in place."""
+        self._cancel_inline()
+        bbox = span["bbox"]
+        x = bbox[0] * self.zoom
+        y = bbox[1] * self.zoom
+        h = (bbox[3] - bbox[1]) * self.zoom
+        w = max(120, (bbox[2] - bbox[0]) * self.zoom + 80)
+        size_px = max(8, int(span.get("size", 12) * self.zoom * 0.9))
+
+        entry = tk.Entry(self.canvas, font=("Segoe UI", size_px), bd=1,
+                         relief="solid", highlightthickness=1,
+                         highlightcolor="#1f7aec")
+        entry.insert(0, span["text"])
+        win = self.canvas.create_window(x, y - 2, anchor="nw", window=entry,
+                                        width=w, height=max(h + 6, size_px + 8))
+        entry.focus_set()
+        entry.icursor("end")
+        entry.select_range(0, "end")
+        self._inline = (entry, win, span)
+        entry.bind("<Return>", lambda e: self._commit_inline())
+        entry.bind("<KP_Enter>", lambda e: self._commit_inline())
+        entry.bind("<Escape>", lambda e: self._cancel_inline())
+        self._set_status("Type to edit, Backspace to delete, Enter to apply, "
+                         "Esc to cancel. Font, size and colour are kept.")
+
+    def _cancel_inline(self) -> None:
+        if getattr(self, "_inline", None):
+            entry, win, _span = self._inline
+            try:
+                self.canvas.delete(win)
+                entry.destroy()
+            except Exception:
+                pass
+            self._inline = None
+
+    def _commit_inline(self) -> None:
+        if not getattr(self, "_inline", None):
+            return
+        entry, win, span = self._inline
+        new = entry.get()
         old = span["text"]
-        new = simpledialog.askstring(
-            "Edit text",
-            "Change the text (size, colour and style are kept):",
-            initialvalue=old)
-        if new is None or new == old:
+        self._cancel_inline()
+        if new == old:
+            self._set_status("No change.")
             return
         self._push_undo()
         page = self.doc[self.page_no]
         rgb = self._color_rgb(span.get("color", 0))
-        font = self._font_from_flags(span.get("flags", 0))
         size = span.get("size", self.font_size)
         origin = fitz.Point(*span.get("origin", (span["bbox"][0],
                                                  span["bbox"][3] - 1)))
+        font_obj, builtin, how = self._resolve_font(span, new)
         try:
             page.add_redact_annot(fitz.Rect(span["bbox"]), fill=(1, 1, 1))
             page.apply_redactions()
-            page.insert_text(origin, new, fontsize=size, color=rgb,
-                             fontname=font)
+            if font_obj is not None:
+                tw = fitz.TextWriter(page.rect, color=rgb)
+                tw.append(origin, new, font=font_obj, fontsize=size)
+                tw.write_text(page)
+            else:
+                page.insert_text(origin, new, fontsize=size, color=rgb,
+                                 fontname=builtin)
             self.render()
-            self._set_status(f"Edited text (kept size {size:.0f} & colour).")
+            note = {"embedded": "original embedded font",
+                    "system": "matching installed font",
+                    "builtin": "closest standard font"}[how]
+            self._set_status(f"Edited — kept size {size:.0f} & colour, using {note}.")
         except Exception as exc:
             messagebox.showerror("Could not edit text", str(exc))
 

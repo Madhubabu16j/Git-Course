@@ -26,10 +26,16 @@ Nothing is ever uploaded. Your files stay on your PC.
 
   TOOLS (pick one on the left):
     Select              - just look / move around.
-    Edit existing text  - click ON a line of text; a box opens
-                          already filled with that text. Change
-                          the words and it keeps the SAME size,
-                          colour and style automatically.
+    Edit existing text  - click ON a line of text; an edit box
+                          appears RIGHT ON the text, already
+                          filled with it. Type / Backspace to
+                          change the words, press Enter to apply.
+                          It keeps the SAME size and colour, and
+                          matches the original font (reusing the
+                          font in the PDF, or the same font
+                          installed on your PC).
+
+  Mouse wheel scrolls the page up/down.
     Add new text        - click on empty space, then type.
     White-out box       - drag a box to cover something.
     Add image           - pick a picture/signature, then click
