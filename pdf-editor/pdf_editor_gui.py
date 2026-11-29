@@ -323,20 +323,17 @@ class Editor:
     # ---------------- editing actions --------------------------------
     # -- click-to-edit existing text (inherits size/colour/style) ------
     @staticmethod
-    def _font_from_flags(flags: int) -> str:
-        """Pick the closest built-in font from a span's style flags."""
-        italic = bool(flags & 2)
-        serif = bool(flags & 4)
-        mono = bool(flags & 8)
-        bold = bool(flags & 16)
+    def _builtin_name(bold: bool, italic: bool, serif: bool, mono: bool) -> str:
+        """Closest base-14 font for a given weight/style."""
+        bi = (int(bold), int(italic))
         if mono:
             return {(0, 0): "cour", (1, 0): "cobo", (0, 1): "coit",
-                    (1, 1): "cobi"}[(bold, italic)]
+                    (1, 1): "cobi"}[bi]
         if serif:
             return {(0, 0): "tiro", (1, 0): "tibo", (0, 1): "tiit",
-                    (1, 1): "tibi"}[(bold, italic)]
+                    (1, 1): "tibi"}[bi]
         return {(0, 0): "helv", (1, 0): "hebo", (0, 1): "heit",
-                (1, 1): "hebi"}[(bold, italic)]
+                (1, 1): "hebi"}[bi]
 
     @staticmethod
     def _color_rgb(color_int: int) -> tuple:
@@ -411,29 +408,51 @@ class Editor:
         return best
 
     def _resolve_font(self, span, new_text: str):
-        """Return (fitz.Font or None, builtin_name, how) best matching span."""
+        """Return (fitz.Font or None, builtin_name, how) best matching span.
+
+        Weight/style are read from the embedded font PROGRAM (reliable), not
+        guessed from the name, so a bold line stays bold even when the exact
+        font has to be substituted.
+        """
         name = span.get("font", "") or ""
         flags = span.get("flags", 0)
-        bold = bool(flags & 16) or "bold" in name.lower()
-        italic = bool(flags & 2) or "italic" in name.lower() or "oblique" in name.lower()
+        # provisional style from the span (used only if no embedded program)
+        bold = bool(flags & 16) or any(
+            w in name.lower() for w in ("bold", "black", "heavy", "semibold"))
+        italic = bool(flags & 2) or any(
+            w in name.lower() for w in ("italic", "oblique"))
+        serif = bool(flags & 4)
+        mono = bool(flags & 8)
         glyphs = [c for c in new_text if c.strip()]
 
-        # 1) try the font actually embedded for this span
+        embedded = None
         try:
             page = self.doc[self.page_no]
             for ff in page.get_fonts(full=True):
                 xref, basefont = ff[0], ff[3]
                 if self._strip_subset(basefont).lower() == self._strip_subset(name).lower():
-                    _bf, _ext, _t, buf = self.doc.extract_font(xref)
+                    buf = self.doc.extract_font(xref)[3]
                     if buf:
-                        ef = fitz.Font(fontbuffer=buf)
-                        if all(ef.has_glyph(ord(c)) for c in glyphs):
-                            return ef, None, "embedded"
+                        embedded = fitz.Font(fontbuffer=buf)
+                        fl = embedded.flags or {}
+                        # RELIABLE style straight from the font program
+                        bold = bool(fl.get("bold") or fl.get("fake-bold"))
+                        italic = bool(fl.get("italic") or fl.get("fake-italic"))
+                        serif = bool(fl.get("serif"))
+                        mono = bool(fl.get("mono"))
                     break
         except Exception:
             pass
 
-        # 2) try the same font installed on this computer (full version)
+        # 1) reuse the embedded font if it can render the new characters
+        if embedded is not None:
+            try:
+                if all(embedded.has_glyph(ord(c)) for c in glyphs):
+                    return embedded, None, "embedded"
+            except Exception:
+                pass
+
+        # 2) same family installed on this computer (full, non-subset version)
         try:
             p = self._match_system_font(name, bold, italic)
             if p:
@@ -443,8 +462,8 @@ class Editor:
         except Exception:
             pass
 
-        # 3) closest built-in (Helvetica/Times/Courier + bold/italic)
-        return None, self._font_from_flags(flags), "builtin"
+        # 3) closest built-in — now with the CORRECT weight/style
+        return None, self._builtin_name(bold, italic, serif, mono), "builtin"
 
     def _edit_text_at(self, cx: float, cy: float) -> None:
         pt = self._canvas_to_point(cx, cy)
