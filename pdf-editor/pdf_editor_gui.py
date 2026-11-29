@@ -53,53 +53,84 @@ class Editor:
         self.tkimg = None
 
         root.title("PDF Editor  (private - runs only on this computer)")
-        root.geometry("1000x760")
-        root.minsize(760, 560)
+        root.geometry("1150x820")
+        root.minsize(900, 600)
+        try:
+            root.state("zoomed")  # start maximised on Windows
+        except Exception:
+            pass
 
-        self._build_toolbar()
-        self._build_canvas()
+        # Top area = sidebar (left) + canvas (right); status bar at the bottom.
         self._build_statusbar()
+        main = tk.Frame(self.root)
+        main.pack(fill="both", expand=True)
+        self._build_sidebar(main)
+        self._build_canvas(main)
         self._refresh_controls()
 
     # ---------------- UI construction --------------------------------
-    def _build_toolbar(self) -> None:
-        tb = tk.Frame(self.root, bg="#eceef1")
-        tb.pack(fill="x")
+    def _build_sidebar(self, parent) -> None:
+        # A fixed-width column on the left so NO button can ever be clipped.
+        side = tk.Frame(parent, width=210, bg="#e9edf2")
+        side.pack(side="left", fill="y")
+        side.pack_propagate(False)
 
-        def btn(parent, text, cmd):
-            return ttk.Button(parent, text=text, command=cmd)
+        def header(text):
+            tk.Label(side, text=text, bg="#e9edf2", fg="#50606f",
+                     font=("Segoe UI", 9, "bold"), anchor="w"
+                     ).pack(fill="x", padx=12, pady=(12, 2))
 
-        row1 = tk.Frame(tb, bg="#eceef1")
-        row1.pack(fill="x", padx=8, pady=(8, 2))
-        btn(row1, "Open PDF", self.open_pdf).pack(side="left")
-        btn(row1, "Save As…", self.save_as).pack(side="left", padx=(6, 16))
-        btn(row1, "◀ Prev", self.prev_page).pack(side="left")
-        self.page_lbl = tk.Label(row1, text="—", bg="#eceef1", width=12)
+        def big(text, cmd, color="#ffffff"):
+            b = tk.Button(side, text=text, command=cmd, relief="groove",
+                          bg=color, font=("Segoe UI", 11), anchor="w",
+                          padx=10, pady=6)
+            b.pack(fill="x", padx=10, pady=3)
+            return b
+
+        header("FILE")
+        big("📂  Open PDF", self.open_pdf, "#dbe7ff")
+        big("💾  Save As…", self.save_as, "#dbffe3")
+
+        header("EDITING TOOL  (pick one)")
+        for val, label in [("select", "🖐  Select / move"),
+                           ("text", "✍  Add text"),
+                           ("whiteout", "⬜  White-out box"),
+                           ("image", "🖼  Add image")]:
+            tk.Radiobutton(side, text=label, value=val, variable=self.tool,
+                           command=self._tool_changed, bg="#e9edf2",
+                           font=("Segoe UI", 11), anchor="w", indicatoron=True,
+                           selectcolor="#ffd27f", padx=8, pady=3
+                           ).pack(fill="x", padx=10)
+
+        header("CHANGE TEXT")
+        big("🔁  Replace text…", self.replace_text, "#fff3d6")
+        big("🎨  Text color…", self.pick_color)
+        big("🔠  Font size…", self.pick_size)
+
+        header("PAGE")
+        big("🔄  Rotate page", self.rotate_page)
+        big("🗑  Delete page", self.delete_page, "#ffe0e0")
+        big("↩  Undo last change", self.undo, "#f0e6ff")
+
+    def _build_canvas(self, parent) -> None:
+        wrap = tk.Frame(parent, bg="#8a9099")
+        wrap.pack(side="left", fill="both", expand=True)
+
+        navbar = tk.Frame(wrap, bg="#cfd6de")
+        navbar.pack(fill="x")
+        tk.Button(navbar, text="◀ Prev", command=self.prev_page,
+                  font=("Segoe UI", 10)).pack(side="left", padx=4, pady=4)
+        self.page_lbl = tk.Label(navbar, text="—", bg="#cfd6de", width=14,
+                                 font=("Segoe UI", 10, "bold"))
         self.page_lbl.pack(side="left")
-        btn(row1, "Next ▶", self.next_page).pack(side="left", padx=(0, 16))
-        btn(row1, "Zoom +", lambda: self.set_zoom(self.zoom * 1.25)).pack(side="left")
-        btn(row1, "Zoom −", lambda: self.set_zoom(self.zoom / 1.25)).pack(side="left", padx=(0, 16))
-        btn(row1, "Undo", self.undo).pack(side="left")
-
-        row2 = tk.Frame(tb, bg="#eceef1")
-        row2.pack(fill="x", padx=8, pady=(2, 8))
-        tk.Label(row2, text="Tool:", bg="#eceef1").pack(side="left")
-        for val, label in [("select", "Select"), ("text", "Add text"),
-                           ("whiteout", "White-out box"), ("image", "Add image")]:
-            ttk.Radiobutton(row2, text=label, value=val,
-                            variable=self.tool, command=self._tool_changed
-                            ).pack(side="left", padx=2)
-        ttk.Separator(row2, orient="vertical").pack(side="left", fill="y", padx=8)
-        btn(row2, "Replace text…", self.replace_text).pack(side="left")
-        btn(row2, "Text color…", self.pick_color).pack(side="left", padx=4)
-        btn(row2, "Font size…", self.pick_size).pack(side="left")
-        ttk.Separator(row2, orient="vertical").pack(side="left", fill="y", padx=8)
-        btn(row2, "Rotate page", self.rotate_page).pack(side="left")
-        btn(row2, "Delete page", self.delete_page).pack(side="left", padx=4)
-
-    def _build_canvas(self) -> None:
-        wrap = tk.Frame(self.root, bg="#8a9099")
-        wrap.pack(fill="both", expand=True)
+        tk.Button(navbar, text="Next ▶", command=self.next_page,
+                  font=("Segoe UI", 10)).pack(side="left", padx=4)
+        tk.Button(navbar, text="Zoom +",
+                  command=lambda: self.set_zoom(self.zoom * 1.25),
+                  font=("Segoe UI", 10)).pack(side="left", padx=(16, 4))
+        tk.Button(navbar, text="Zoom −",
+                  command=lambda: self.set_zoom(self.zoom / 1.25),
+                  font=("Segoe UI", 10)).pack(side="left")
         self.canvas = tk.Canvas(wrap, bg="#8a9099", highlightthickness=0,
                                 cursor="arrow")
         vsb = ttk.Scrollbar(wrap, orient="vertical", command=self.canvas.yview)
@@ -114,8 +145,9 @@ class Editor:
 
     def _build_statusbar(self) -> None:
         self.status = tk.Label(self.root, text="Open a PDF to begin.",
-                               anchor="w", bg="#1f2a36", fg="white", padx=10)
-        self.status.pack(fill="x")
+                               anchor="w", bg="#1f2a36", fg="white", padx=10,
+                               font=("Segoe UI", 10))
+        self.status.pack(side="bottom", fill="x")
 
     # ---------------- helpers ----------------------------------------
     def _set_status(self, msg: str) -> None:
