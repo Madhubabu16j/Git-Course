@@ -1,0 +1,3 @@
+# Private local PDF editor — dependencies
+PyMuPDF==1.26.5   # all PDF reading/editing/rendering
+Pillow==11.3.0    # crisp page display in the window and image insertion

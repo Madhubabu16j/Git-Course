@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""A simple, private, local PDF editor with a graphical window.
+
+Everything runs on your own machine — no file is ever uploaded anywhere.
+
+Features
+--------
+  * Open a PDF and see the pages.
+  * Add text: pick the "Add text" tool and click where you want it.
+  * White-out: pick "White-out" and drag a box to cover something.
+  * Replace text: find a word/phrase and replace it everywhere.
+  * Add image: insert a picture / signature, click to place it.
+  * Rotate or delete the current page.
+  * Undo the last change.
+  * Save As a new PDF (your original file is never overwritten unless you
+    choose the same name).
+
+Built on PyMuPDF. Run via Start_PDF_Editor.bat (Windows) or:
+    python pdf_editor_gui.py
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import sys
+
+import fitz  # PyMuPDF
+import tkinter as tk
+from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
+
+try:
+    from PIL import Image, ImageTk
+    _HAVE_PIL = True
+except Exception:  # pragma: no cover
+    _HAVE_PIL = False
+
+
+class Editor:
+    def __init__(self, root: tk.Tk) -> None:
+        self.root = root
+        self.doc: fitz.Document | None = None
+        self.path: str | None = None
+        self.page_no = 0
+        self.zoom = 1.5
+        self.tool = tk.StringVar(value="select")
+        self.text_color = (0, 0, 0)
+        self.font_size = 12
+        self.undo_stack: list[bytes] = []
+        self._drag_start = None
+        self._drag_rect_id = None
+        self._pending_image = None  # path of image waiting to be placed
+        self.tkimg = None
+
+        root.title("PDF Editor  (private - runs only on this computer)")
+        root.geometry("1000x760")
+        root.minsize(760, 560)
+
+        self._build_toolbar()
+        self._build_canvas()
+        self._build_statusbar()
+        self._refresh_controls()
+
+    # ---------------- UI construction --------------------------------
+    def _build_toolbar(self) -> None:
+        tb = tk.Frame(self.root, bg="#eceef1")
+        tb.pack(fill="x")
+
+        def btn(parent, text, cmd):
+            return ttk.Button(parent, text=text, command=cmd)
+
+        row1 = tk.Frame(tb, bg="#eceef1")
+        row1.pack(fill="x", padx=8, pady=(8, 2))
+        btn(row1, "Open PDF", self.open_pdf).pack(side="left")
+        btn(row1, "Save As…", self.save_as).pack(side="left", padx=(6, 16))
+        btn(row1, "◀ Prev", self.prev_page).pack(side="left")
+        self.page_lbl = tk.Label(row1, text="—", bg="#eceef1", width=12)
+        self.page_lbl.pack(side="left")
+        btn(row1, "Next ▶", self.next_page).pack(side="left", padx=(0, 16))
+        btn(row1, "Zoom +", lambda: self.set_zoom(self.zoom * 1.25)).pack(side="left")
+        btn(row1, "Zoom −", lambda: self.set_zoom(self.zoom / 1.25)).pack(side="left", padx=(0, 16))
+        btn(row1, "Undo", self.undo).pack(side="left")
+
+        row2 = tk.Frame(tb, bg="#eceef1")
+        row2.pack(fill="x", padx=8, pady=(2, 8))
+        tk.Label(row2, text="Tool:", bg="#eceef1").pack(side="left")
+        for val, label in [("select", "Select"), ("text", "Add text"),
+                           ("whiteout", "White-out box"), ("image", "Add image")]:
+            ttk.Radiobutton(row2, text=label, value=val,
+                            variable=self.tool, command=self._tool_changed
+                            ).pack(side="left", padx=2)
+        ttk.Separator(row2, orient="vertical").pack(side="left", fill="y", padx=8)
+        btn(row2, "Replace text…", self.replace_text).pack(side="left")
+        btn(row2, "Text color…", self.pick_color).pack(side="left", padx=4)
+        btn(row2, "Font size…", self.pick_size).pack(side="left")
+        ttk.Separator(row2, orient="vertical").pack(side="left", fill="y", padx=8)
+        btn(row2, "Rotate page", self.rotate_page).pack(side="left")
+        btn(row2, "Delete page", self.delete_page).pack(side="left", padx=4)
+
+    def _build_canvas(self) -> None:
+        wrap = tk.Frame(self.root, bg="#8a9099")
+        wrap.pack(fill="both", expand=True)
+        self.canvas = tk.Canvas(wrap, bg="#8a9099", highlightthickness=0,
+                                cursor="arrow")
+        vsb = ttk.Scrollbar(wrap, orient="vertical", command=self.canvas.yview)
+        hsb = ttk.Scrollbar(wrap, orient="horizontal", command=self.canvas.xview)
+        self.canvas.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
+        vsb.pack(side="right", fill="y")
+        hsb.pack(side="bottom", fill="x")
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.canvas.bind("<ButtonPress-1>", self.on_down)
+        self.canvas.bind("<B1-Motion>", self.on_drag)
+        self.canvas.bind("<ButtonRelease-1>", self.on_up)
+
+    def _build_statusbar(self) -> None:
+        self.status = tk.Label(self.root, text="Open a PDF to begin.",
+                               anchor="w", bg="#1f2a36", fg="white", padx=10)
+        self.status.pack(fill="x")
+
+    # ---------------- helpers ----------------------------------------
+    def _set_status(self, msg: str) -> None:
+        self.status.config(text=msg)
+
+    def _tool_changed(self) -> None:
+        tips = {
+            "select": "Select tool.",
+            "text": "Add text: click on the page where the text should start.",
+            "whiteout": "White-out: drag a box over what you want to cover.",
+            "image": "Add image: a picker opens, then click to place it.",
+        }
+        self._set_status(tips.get(self.tool.get(), ""))
+        if self.tool.get() == "image":
+            self._choose_image()
+
+    def _refresh_controls(self) -> None:
+        self.page_lbl.config(
+            text=(f"Page {self.page_no + 1} / {self.doc.page_count}"
+                  if self.doc else "—"))
+
+    def _push_undo(self) -> None:
+        if self.doc is not None:
+            self.undo_stack.append(self.doc.tobytes())
+            if len(self.undo_stack) > 30:
+                self.undo_stack.pop(0)
+
+    def _require_doc(self) -> bool:
+        if self.doc is None:
+            messagebox.showinfo("No PDF", "Open a PDF first.")
+            return False
+        return True
+
+    # ---------------- file ops ---------------------------------------
+    def open_pdf(self) -> None:
+        p = filedialog.askopenfilename(
+            title="Open a PDF",
+            filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")])
+        if not p:
+            return
+        try:
+            self.doc = fitz.open(p)
+        except Exception as exc:
+            messagebox.showerror("Could not open", str(exc))
+            return
+        self.path = p
+        self.page_no = 0
+        self.undo_stack.clear()
+        self._set_status(f"Opened: {os.path.basename(p)}")
+        self.render()
+
+    def save_as(self) -> None:
+        if not self._require_doc():
+            return
+        default = "edited.pdf"
+        if self.path:
+            base = os.path.splitext(os.path.basename(self.path))[0]
+            default = f"{base}_edited.pdf"
+        out = filedialog.asksaveasfilename(
+            title="Save edited PDF as…", defaultextension=".pdf",
+            initialfile=default, filetypes=[("PDF files", "*.pdf")])
+        if not out:
+            return
+        try:
+            # garbage=4 cleans unused objects; this is an ordinary save.
+            self.doc.save(out, garbage=4, deflate=True)
+            messagebox.showinfo("Saved", f"Saved to:\n{out}")
+            self._set_status(f"Saved: {out}")
+        except Exception as exc:
+            messagebox.showerror("Save failed", str(exc))
+
+    # ---------------- navigation / zoom ------------------------------
+    def prev_page(self) -> None:
+        if self.doc and self.page_no > 0:
+            self.page_no -= 1
+            self.render()
+
+    def next_page(self) -> None:
+        if self.doc and self.page_no < self.doc.page_count - 1:
+            self.page_no += 1
+            self.render()
+
+    def set_zoom(self, z: float) -> None:
+        self.zoom = max(0.4, min(5.0, z))
+        self.render()
+
+    # ---------------- rendering --------------------------------------
+    def render(self) -> None:
+        if self.doc is None:
+            return
+        page = self.doc[self.page_no]
+        pix = page.get_pixmap(matrix=fitz.Matrix(self.zoom, self.zoom), alpha=False)
+        if _HAVE_PIL:
+            img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            self.tkimg = ImageTk.PhotoImage(img)
+        else:  # fallback: PNG via Tk PhotoImage
+            self.tkimg = tk.PhotoImage(data=pix.tobytes("ppm"))
+        self.canvas.delete("all")
+        self.canvas.create_image(0, 0, anchor="nw", image=self.tkimg)
+        self.canvas.configure(scrollregion=(0, 0, pix.width, pix.height))
+        self._refresh_controls()
+
+    def _canvas_to_point(self, cx: float, cy: float) -> fitz.Point:
+        """Map a canvas pixel to a PDF point."""
+        x = self.canvas.canvasx(cx) / self.zoom
+        y = self.canvas.canvasy(cy) / self.zoom
+        return fitz.Point(x, y)
+
+    # ---------------- mouse handling ---------------------------------
+    def on_down(self, event) -> None:
+        if not self.doc:
+            return
+        tool = self.tool.get()
+        if tool == "text":
+            self._add_text_at(event.x, event.y)
+        elif tool == "image":
+            self._place_image_at(event.x, event.y)
+        elif tool == "whiteout":
+            self._drag_start = (self.canvas.canvasx(event.x),
+                                self.canvas.canvasy(event.y))
+
+    def on_drag(self, event) -> None:
+        if self.tool.get() == "whiteout" and self._drag_start:
+            x0, y0 = self._drag_start
+            x1, y1 = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+            if self._drag_rect_id:
+                self.canvas.delete(self._drag_rect_id)
+            self._drag_rect_id = self.canvas.create_rectangle(
+                x0, y0, x1, y1, outline="red", width=2)
+
+    def on_up(self, event) -> None:
+        if self.tool.get() == "whiteout" and self._drag_start:
+            x0, y0 = self._drag_start
+            x1, y1 = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+            self._drag_start = None
+            if self._drag_rect_id:
+                self.canvas.delete(self._drag_rect_id)
+                self._drag_rect_id = None
+            rect = fitz.Rect(min(x0, x1) / self.zoom, min(y0, y1) / self.zoom,
+                             max(x0, x1) / self.zoom, max(y0, y1) / self.zoom)
+            if rect.width > 2 and rect.height > 2:
+                self._push_undo()
+                page = self.doc[self.page_no]
+                page.draw_rect(rect, color=(1, 1, 1), fill=(1, 1, 1))
+                self.render()
+                self._set_status("Covered a region with white.")
+
+    # ---------------- editing actions --------------------------------
+    def _add_text_at(self, cx: float, cy: float) -> None:
+        text = simpledialog.askstring("Add text", "Type the text to add:")
+        if not text:
+            return
+        pt = self._canvas_to_point(cx, cy)
+        self._push_undo()
+        page = self.doc[self.page_no]
+        try:
+            page.insert_text(pt, text, fontsize=self.font_size,
+                             fontname="helv", color=self.text_color)
+            self.render()
+            self._set_status(f"Added text at ({pt.x:.0f}, {pt.y:.0f}).")
+        except Exception as exc:
+            messagebox.showerror("Could not add text", str(exc))
+
+    def _choose_image(self) -> None:
+        p = filedialog.askopenfilename(
+            title="Choose an image to insert",
+            filetypes=[("Images", "*.png *.jpg *.jpeg *.bmp *.gif"),
+                       ("All files", "*.*")])
+        self._pending_image = p or None
+        if p:
+            self._set_status("Now click on the page to place the image.")
+
+    def _place_image_at(self, cx: float, cy: float) -> None:
+        if not self._pending_image:
+            self._choose_image()
+            return
+        pt = self._canvas_to_point(cx, cy)
+        try:
+            # place with a sensible default width, preserving aspect ratio
+            w = 120
+            if _HAVE_PIL:
+                with Image.open(self._pending_image) as im:
+                    ratio = im.height / im.width
+            else:
+                ratio = 0.5
+            rect = fitz.Rect(pt.x, pt.y, pt.x + w, pt.y + w * ratio)
+            self._push_undo()
+            self.doc[self.page_no].insert_image(rect, filename=self._pending_image)
+            self.render()
+            self._set_status("Image inserted. Drag the 'White-out' tool to hide "
+                             "anything behind it if needed.")
+        except Exception as exc:
+            messagebox.showerror("Could not insert image", str(exc))
+
+    def replace_text(self) -> None:
+        if not self._require_doc():
+            return
+        find = simpledialog.askstring("Replace text", "Find this text:")
+        if not find:
+            return
+        repl = simpledialog.askstring("Replace text",
+                                      f"Replace '{find}' with:")
+        if repl is None:
+            return
+        scope_all = messagebox.askyesno(
+            "Scope", "Replace on ALL pages?\n\nYes = all pages\nNo = this page only")
+        self._push_undo()
+        count = 0
+        pages = range(self.doc.page_count) if scope_all else [self.page_no]
+        for pno in pages:
+            page = self.doc[pno]
+            areas = page.search_for(find)
+            if not areas:
+                continue
+            # cover originals first
+            for r in areas:
+                page.add_redact_annot(r, fill=(1, 1, 1))
+            page.apply_redactions()
+            for r in areas:
+                page.insert_text((r.x0, r.y1 - 1), repl,
+                                 fontsize=max(8, r.height * 0.8),
+                                 fontname="helv", color=self.text_color)
+                count += 1
+        self.render()
+        if count:
+            self._set_status(f"Replaced {count} occurrence(s) of '{find}'.")
+        else:
+            messagebox.showinfo("Not found", f"'{find}' was not found.")
+
+    def rotate_page(self) -> None:
+        if not self._require_doc():
+            return
+        self._push_undo()
+        page = self.doc[self.page_no]
+        page.set_rotation((page.rotation + 90) % 360)
+        self.render()
+        self._set_status("Rotated page 90°.")
+
+    def delete_page(self) -> None:
+        if not self._require_doc():
+            return
+        if self.doc.page_count <= 1:
+            messagebox.showinfo("Cannot delete", "This is the only page.")
+            return
+        if not messagebox.askyesno("Delete page",
+                                   f"Delete page {self.page_no + 1}?"):
+            return
+        self._push_undo()
+        self.doc.delete_page(self.page_no)
+        self.page_no = min(self.page_no, self.doc.page_count - 1)
+        self.render()
+        self._set_status("Deleted page.")
+
+    def undo(self) -> None:
+        if not self.undo_stack:
+            self._set_status("Nothing to undo.")
+            return
+        data = self.undo_stack.pop()
+        self.doc = fitz.open(stream=data, filetype="pdf")
+        self.page_no = min(self.page_no, self.doc.page_count - 1)
+        self.render()
+        self._set_status("Undid last change.")
+
+    # ---------------- style pickers ----------------------------------
+    def pick_color(self) -> None:
+        rgb, _hexv = colorchooser.askcolor(title="Text color")
+        if rgb:
+            self.text_color = tuple(c / 255 for c in rgb)
+            self._set_status(f"Text color set.")
+
+    def pick_size(self) -> None:
+        s = simpledialog.askinteger("Font size", "Font size (points):",
+                                    initialvalue=self.font_size,
+                                    minvalue=5, maxvalue=96)
+        if s:
+            self.font_size = s
+            self._set_status(f"Font size set to {s}.")
+
+
+def main() -> None:
+    try:
+        root = tk.Tk()
+    except Exception as exc:  # pragma: no cover
+        print("Could not start the window:", exc)
+        return
+    Editor(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
