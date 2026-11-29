@@ -93,7 +93,8 @@ class Editor:
 
         header("EDITING TOOL  (pick one)")
         for val, label in [("select", "🖐  Select / move"),
-                           ("text", "✍  Add text"),
+                           ("edit", "✏  Edit existing text"),
+                           ("text", "✍  Add new text"),
                            ("whiteout", "⬜  White-out box"),
                            ("image", "🖼  Add image")]:
             tk.Radiobutton(side, text=label, value=val, variable=self.tool,
@@ -156,7 +157,9 @@ class Editor:
     def _tool_changed(self) -> None:
         tips = {
             "select": "Select tool.",
-            "text": "Add text: click on the page where the text should start.",
+            "edit": "Edit existing text: click ON a line of text to change its "
+                    "words (keeps the same size, colour and style).",
+            "text": "Add new text: click on the page where the text should start.",
             "whiteout": "White-out: drag a box over what you want to cover.",
             "image": "Add image: a picker opens, then click to place it.",
         }
@@ -261,7 +264,9 @@ class Editor:
         if not self.doc:
             return
         tool = self.tool.get()
-        if tool == "text":
+        if tool == "edit":
+            self._edit_text_at(event.x, event.y)
+        elif tool == "text":
             self._add_text_at(event.x, event.y)
         elif tool == "image":
             self._place_image_at(event.x, event.y)
@@ -296,6 +301,74 @@ class Editor:
                 self._set_status("Covered a region with white.")
 
     # ---------------- editing actions --------------------------------
+    # -- click-to-edit existing text (inherits size/colour/style) ------
+    @staticmethod
+    def _font_from_flags(flags: int) -> str:
+        """Pick the closest built-in font from a span's style flags."""
+        italic = bool(flags & 2)
+        serif = bool(flags & 4)
+        mono = bool(flags & 8)
+        bold = bool(flags & 16)
+        if mono:
+            return {(0, 0): "cour", (1, 0): "cobo", (0, 1): "coit",
+                    (1, 1): "cobi"}[(bold, italic)]
+        if serif:
+            return {(0, 0): "tiro", (1, 0): "tibo", (0, 1): "tiit",
+                    (1, 1): "tibi"}[(bold, italic)]
+        return {(0, 0): "helv", (1, 0): "hebo", (0, 1): "heit",
+                (1, 1): "hebi"}[(bold, italic)]
+
+    @staticmethod
+    def _color_rgb(color_int: int) -> tuple:
+        return (((color_int >> 16) & 255) / 255,
+                ((color_int >> 8) & 255) / 255,
+                (color_int & 255) / 255)
+
+    def _find_span_at(self, point: fitz.Point):
+        """Return the text span whose box contains the click, or None."""
+        page = self.doc[self.page_no]
+        best = None
+        for block in page.get_text("dict").get("blocks", []):
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
+                    if fitz.Rect(span["bbox"]).contains(point):
+                        return span
+                    # keep nearest line on the same row as a fallback
+                    r = fitz.Rect(span["bbox"])
+                    if r.y0 - 3 <= point.y <= r.y1 + 3:
+                        best = span
+        return best
+
+    def _edit_text_at(self, cx: float, cy: float) -> None:
+        pt = self._canvas_to_point(cx, cy)
+        span = self._find_span_at(pt)
+        if not span:
+            self._set_status("No text there — click directly on a line of text.")
+            return
+        old = span["text"]
+        new = simpledialog.askstring(
+            "Edit text",
+            "Change the text (size, colour and style are kept):",
+            initialvalue=old)
+        if new is None or new == old:
+            return
+        self._push_undo()
+        page = self.doc[self.page_no]
+        rgb = self._color_rgb(span.get("color", 0))
+        font = self._font_from_flags(span.get("flags", 0))
+        size = span.get("size", self.font_size)
+        origin = fitz.Point(*span.get("origin", (span["bbox"][0],
+                                                 span["bbox"][3] - 1)))
+        try:
+            page.add_redact_annot(fitz.Rect(span["bbox"]), fill=(1, 1, 1))
+            page.apply_redactions()
+            page.insert_text(origin, new, fontsize=size, color=rgb,
+                             fontname=font)
+            self.render()
+            self._set_status(f"Edited text (kept size {size:.0f} & colour).")
+        except Exception as exc:
+            messagebox.showerror("Could not edit text", str(exc))
+
     def _add_text_at(self, cx: float, cy: float) -> None:
         text = simpledialog.askstring("Add text", "Type the text to add:")
         if not text:

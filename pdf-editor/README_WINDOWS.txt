@@ -24,12 +24,16 @@ Nothing is ever uploaded. Your files stay on your PC.
   Prev / Next     -> move between pages.
   Zoom + / -      -> bigger or smaller view.
 
-  TOOLS (pick one at the top):
-    Select          - just look / move around.
-    Add text        - click where you want text, then type it.
-    White-out box   - drag a box to cover something.
-    Add image       - pick a picture/signature, then click to
-                      drop it on the page.
+  TOOLS (pick one on the left):
+    Select              - just look / move around.
+    Edit existing text  - click ON a line of text; a box opens
+                          already filled with that text. Change
+                          the words and it keeps the SAME size,
+                          colour and style automatically.
+    Add new text        - click on empty space, then type.
+    White-out box       - drag a box to cover something.
+    Add image           - pick a picture/signature, then click
+                          to drop it on the page.
 
   BUTTONS:
     Replace text... - change a word/phrase (this page or all
