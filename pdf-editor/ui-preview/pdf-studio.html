@@ -1,0 +1,254 @@
+<title>PDF Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: fixed top bar, left tool rail, central document stage, status bar */
+  :root{
+    --bg:#eef1f6; --panel:#ffffff; --rail:#f6f8fb; --ink:#1b2330; --muted:#6b7686;
+    --line:#dce2ea; --accent:#4f46e5; --accent-weak:#e7e6fb; --stage:#aab3c2;
+    --danger:#d23b3b; --ok:#1f9d57; --shadow:0 1px 3px rgba(20,30,50,.10),0 8px 24px rgba(20,30,50,.06);
+    --font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --display:'Space Grotesk',var(--font);
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#13161c; --panel:#1b1f27; --rail:#181c23; --ink:#e8ecf3; --muted:#9aa5b4;
+    --line:#2b313b; --accent:#8b86f5; --accent-weak:#272544; --stage:#0f1216;
+    --danger:#f0736f; --ok:#4cc585; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#13161c; --panel:#1b1f27; --rail:#181c23; --ink:#e8ecf3; --muted:#9aa5b4;
+    --line:#2b313b; --accent:#8b86f5; --accent-weak:#272544; --stage:#0f1216;
+    --danger:#f0736f; --ok:#4cc585; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100%}
+
+  /* top bar */
+  .topbar{display:flex;align-items:center;gap:14px;background:var(--panel);
+    border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px));
+    box-shadow:var(--shadow);z-index:5}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);
+    font-weight:700;font-size:17px;letter-spacing:-.01em}
+  .logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#7c73ff);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+  .badge{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-weak);
+    padding:3px 8px;border-radius:20px;letter-spacing:.02em}
+  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .tbtn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);
+    color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;display:flex;gap:7px;align-items:center}
+  .tbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .tbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tbtn.primary:hover{filter:brightness(1.07);color:#fff}
+
+  /* body split */
+  .main{flex:1;display:flex;min-height:0}
+  .rail{width:216px;flex-shrink:0;background:var(--rail);border-right:1px solid var(--line);
+    overflow-y:auto;padding:14px 12px 24px}
+  .group{margin-bottom:16px}
+  .group h4{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 8px 6px;font-weight:700}
+  .tool{display:flex;align-items:center;gap:11px;width:100%;border:none;background:transparent;
+    color:var(--ink);font:inherit;padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left}
+  .tool .ic{width:22px;text-align:center;font-size:15px}
+  .tool:hover{background:var(--panel)}
+  .tool.active{background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+  .tool.active .kbd{color:#fff;border-color:rgba(255,255,255,.4)}
+  .kbd{margin-left:auto;font-size:10px;color:var(--muted);border:1px solid var(--line);
+    border-radius:5px;padding:1px 5px}
+  .tool.ghost{color:var(--muted)}
+  .sep{height:1px;background:var(--line);margin:4px 2px 12px}
+
+  /* stage */
+  .stage-wrap{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--stage)}
+  .viewbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);
+    border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .vbtn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    width:34px;height:32px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+  .vbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .vlabel{font-weight:600;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+  .spacer{flex:1}
+  .stage{flex:1;overflow:auto;padding:26px;display:flex;justify-content:center;align-items:flex-start}
+  .page-shell{position:relative;box-shadow:0 6px 30px rgba(0,0,0,.28);background:#fff;line-height:0}
+  canvas{display:block}
+  /* editable text overlay */
+  .textlayer{position:absolute;inset:0;line-height:1;overflow:hidden}
+  .tl-item{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text;
+    border-radius:2px}
+  body.tool-edit .tl-item:hover{outline:1.5px solid var(--accent);background:rgba(79,70,229,.08)}
+  .tl-item.editing{color:var(--ink);background:#fff;outline:2px solid var(--accent);
+    z-index:3;padding:0 1px}
+  :root[data-theme="dark"] .tl-item.editing,
+  @media (prefers-color-scheme:dark){.tl-item.editing{background:#20242d}}
+
+  /* status bar */
+  .statusbar{background:#141922;color:#cdd6e3;font-size:12.5px;padding:7px max(16px,env(safe-area-inset-left,0px));
+    display:flex;gap:14px;align-items:center}
+  .statusbar .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .hint{color:var(--muted)}
+
+  .toast{position:fixed;bottom:54px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#141922;color:#fff;padding:11px 18px;border-radius:11px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:.25s;max-width:90vw;font-size:13px;z-index:20}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:720px){
+    .rail{width:168px}
+    .brand span.full{display:none}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo">P</span><span class="full">PDF Studio</span></div>
+    <span class="badge">Interface preview</span>
+    <div class="top-actions">
+      <button class="tbtn" id="openBtn">📂 Open PDF</button>
+      <button class="tbtn primary" id="saveBtn">💾 Save</button>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf" hidden>
+  </header>
+
+  <div class="main">
+    <nav class="rail">
+      <div class="group">
+        <h4>Tools</h4>
+        <button class="tool active" data-tool="select"><span class="ic">🖐</span>Select<span class="kbd">V</span></button>
+        <button class="tool" data-tool="edit"><span class="ic">✏️</span>Edit text<span class="kbd">E</span></button>
+        <button class="tool" data-tool="text"><span class="ic">➕</span>Add text<span class="kbd">T</span></button>
+        <button class="tool" data-tool="white"><span class="ic">⬜</span>White-out<span class="kbd">W</span></button>
+        <button class="tool" data-tool="image"><span class="ic">🖼️</span>Add image<span class="kbd">I</span></button>
+      </div>
+      <div class="group">
+        <h4>Text style</h4>
+        <button class="tool ghost" id="replaceBtn"><span class="ic">🔁</span>Find &amp; replace</button>
+        <button class="tool ghost" id="colorBtn"><span class="ic">🎨</span>Text colour</button>
+        <button class="tool ghost" id="sizeBtn"><span class="ic">🔠</span>Font size</button>
+      </div>
+      <div class="sep"></div>
+      <div class="group">
+        <h4>Page</h4>
+        <button class="tool ghost" id="rotateBtn"><span class="ic">🔄</span>Rotate page</button>
+        <button class="tool ghost" id="deleteBtn"><span class="ic">🗑️</span>Delete page</button>
+        <button class="tool ghost" id="undoBtn"><span class="ic">↩️</span>Undo</button>
+      </div>
+    </nav>
+
+    <section class="stage-wrap">
+      <div class="viewbar">
+        <button class="vbtn" id="prev" title="Previous page">◀</button>
+        <span class="vlabel" id="pageLabel">Page 1 / 1</span>
+        <button class="vbtn" id="next" title="Next page">▶</button>
+        <span class="spacer"></span>
+        <button class="vbtn" id="zoomOut" title="Zoom out">−</button>
+        <span class="vlabel" id="zoomLabel" style="min-width:64px">100%</span>
+        <button class="vbtn" id="zoomIn" title="Zoom in">+</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="page-shell" id="pageShell">
+          <canvas id="pageCanvas"></canvas>
+          <div class="textlayer" id="textLayer"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot"></span>
+    <span id="status">Private preview — your file never leaves this page.</span>
+    <span class="hint" style="margin-left:auto" id="hint">Pick “Edit text”, then click a line to type over it.</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const SAMPLE_B64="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qUmqibGJqV1siBeXawhXIBcAeokTmAplbmRzdHJlYW0KZW5kb2JqCgoxNCAwIG9iago8PC9MZW5ndGggMTEwL0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp42i2JMQoCAQwE+7wiPzDJJRsFsRBEsFPSiY3enTYi+v/CILLMMuzSm7ZFytJRDnAsnetJi8d0fbEq1/z7hE/7v3zufF77DQGFm7hDs2kLTEisugORZmJjr4oBI6JtwJyWsrnUgXZFR/oCsU4bhgplbmRzdHJlYW0KZW5kb2JqCgoxNSAwIG9iago8PC9MZW5ndGggMTI3L0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp42i2JuwpCQQxE+3xF/sAkm514QSwEEeyU7cTG614ttNDC7zc+yEBmzqEHrRopS55yRQbc7jS79tuLVblNXye83/zL88KHhZ1N3KJiwBhukr8jUKOEZ5/Qk82hSR3jz5oUc7NTmhpARQ+PYhKfbUkdGoP15bFtad1oR2/LCiM4CmVuZHN0cmVhbQplbmRvYmoKCjE2IDAgb2JqCjw8L0xlbmd0aCAxMzIvRmlsdGVyL0ZsYXRlRGVjb2RlPj4Kc3RyZWFtCnjaLYyxCgJBDET7fEX+wGyymdyCWAgi2CnbiZXeaaGFFn6/uUOGgWEeM/SmbafCkirsYHfh/qLVY3x+uRTu08KET/t/+Nz5vNabSrXwqCohaGnHFQ0jXAWGKSxqWGaNpmJmrkmiYghN6ggMy7aEZttmY8r9/BE6bi79QLtOR/oBZTYkGgplbmRzdHJlYW0KZW5kb2JqCgoxNyAwIG9iago8PC9MZW5ndGggMTE1L0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp42i2KsQoCQQxE+3xF/sAku5lFEAvhEOzuSCd2t6uFFlr4/UaRgWFm3tCTDkHKklJ2sJfK8aDNrd/frMoxfkx4Of7D68rnna0mdYWjt4rRLFM1gZpkdyiSYwAm5bvnDw3bdIc3a8X6/hInmoJm+gB8Xh1tCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCAxOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNDIgMDAwMDAgbiAKMDAwMDAwMDEyMCAwMDAwMCBuIAowMDAwMDAwMTcyIDAwMDAwIG4gCjAwMDAwMDAyMjQgMDAwMDAgbiAKMDAwMDAwMDM5OSAwMDAwMCBuIAowMDAwMDAwNDkzIDAwMDAwIG4gCjAwMDAwMDA2NTMgMDAwMDAgbiAKMDAwMDAwMDgyMyAwMDAwMCBuIAowMDAwMDAwOTEyIDAwMDAwIG4gCjAwMDAwMDExMTggMDAwMDAgbiAKMDAwMDAwMTI2NSAwMDAwMCBuIAowMDAwMDAxNDgwIDAwMDAwIG4gCjAwMDAwMDE2ODcgMDAwMDAgbiAKMDAwMDAwMTg0MSAwMDAwMCBuIAowMDAwMDAyMDIxIDAwMDAwIG4gCjAwMDAwMDIyMTggMDAwMDAgbiAKMDAwMDAwMjQyMCAwMDAwMCBuIAoKdHJhaWxlcgo8PC9TaXplIDE4L1Jvb3QgMSAwIFIvSURbPDIwQzJBNDJFMzQ1ODcyNDRDM0ExMjNDMjhDMEZDMjgwPjw1RUIwQUVFNDIzQkVENDY4RTczQUNGQzFGRjQyRUQyNj5dPj4Kc3RhcnR4cmVmCjI2MDUKJSVFT0YK";
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const state={pdf:null,page:1,pages:1,scale:1.15,rotation:0,tool:"select"};
+const $=id=>document.getElementById(id);
+const canvas=$("pageCanvas"), ctx=canvas.getContext("2d"), textLayer=$("textLayer");
+
+function b64ToBytes(b64){const bin=atob(b64);const a=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600);}
+function setStatus(m){$("status").textContent=m;}
+
+async function loadBytes(bytes){
+  state.pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  state.pages=state.pdf.numPages;state.page=1;state.rotation=0;
+  await render();
+}
+async function render(){
+  if(!state.pdf)return;
+  const page=await state.pdf.getPage(state.page);
+  const vp=page.getViewport({scale:state.scale,rotation:state.rotation});
+  canvas.width=vp.width;canvas.height=vp.height;
+  $("pageShell").style.width=vp.width+"px";$("pageShell").style.height=vp.height+"px";
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  // build editable text layer
+  const tc=await page.getTextContent();
+  textLayer.innerHTML="";
+  for(const item of tc.items){
+    if(!item.str.trim())continue;
+    const tx=pdfjsLib.Util.transform(vp.transform,item.transform);
+    const h=Math.hypot(tx[2],tx[3]);
+    const d=document.createElement("div");
+    d.className="tl-item";d.textContent=item.str;
+    d.style.left=tx[4]+"px";d.style.top=(tx[5]-h)+"px";
+    d.style.fontSize=h+"px";d.style.fontFamily=item.fontName&&/bold/i.test(item.fontName)?"var(--font)":"var(--font)";
+    d.dataset.orig=item.str;
+    d.addEventListener("click",()=>{if(state.tool==="edit")startEdit(d);});
+    textLayer.appendChild(d);
+  }
+  $("pageLabel").textContent=`Page ${state.page} / ${state.pages}`;
+  $("zoomLabel").textContent=Math.round(state.scale*100/1.15)+"%";
+}
+function startEdit(d){
+  d.classList.add("editing");d.contentEditable="true";d.focus();
+  const r=document.createRange();r.selectNodeContents(d);
+  const s=getSelection();s.removeAllRanges();s.addRange(r);
+  setStatus("Editing — type, Backspace to delete, Enter to apply.");
+  const finish=()=>{d.contentEditable="false";d.classList.remove("editing");
+    d.removeEventListener("blur",finish);
+    if(d.textContent!==d.dataset.orig){toast("Edit captured — the full app rewrites it in your original font.");}
+    setStatus("Private preview — your file never leaves this page.");};
+  d.addEventListener("blur",finish);
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();d.blur();}
+    if(e.key==="Escape"){d.textContent=d.dataset.orig;d.blur();}});
+}
+function setTool(t){
+  state.tool=t;document.body.className="tool-"+t;
+  document.querySelectorAll(".tool[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
+  const tips={select:"Select tool — click and look around.",
+    edit:"Edit text — click any line to type over it, keeping its place.",
+    text:"Add text — in the full app, click anywhere to drop new text.",
+    white:"White-out — in the full app, drag a box to cover something.",
+    image:"Add image — in the full app, insert a signature or picture."};
+  $("hint").textContent=tips[t]||"";
+}
+
+// wire controls
+document.querySelectorAll(".tool[data-tool]").forEach(b=>b.addEventListener("click",()=>setTool(b.dataset.tool)));
+$("openBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  const buf=await f.arrayBuffer();await loadBytes(new Uint8Array(buf));
+  setStatus("Opened "+f.name+" — private, nothing uploaded.");toast("Loaded "+f.name);});
+$("saveBtn").addEventListener("click",()=>toast("In the full app this saves a new PDF with your edits (font kept)."));
+$("zoomIn").addEventListener("click",()=>{state.scale=Math.min(3,state.scale*1.2);render();});
+$("zoomOut").addEventListener("click",()=>{state.scale=Math.max(.5,state.scale/1.2);render();});
+$("rotateBtn").addEventListener("click",()=>{state.rotation=(state.rotation+90)%360;render();toast("Rotated 90°");});
+$("prev").addEventListener("click",()=>{if(state.page>1){state.page--;render();}});
+$("next").addEventListener("click",()=>{if(state.page<state.pages){state.page++;render();}});
+["replaceBtn","colorBtn","sizeBtn","deleteBtn","undoBtn"].forEach(id=>$(id)
+  .addEventListener("click",()=>toast("Available in the full app.")));
+document.addEventListener("keydown",e=>{if(e.target.isContentEditable)return;
+  const m={v:"select",e:"edit",t:"text",w:"white",i:"image"}[e.key.toLowerCase()];if(m)setTool(m);});
+
+loadBytes(b64ToBytes(SAMPLE_B64)).catch(err=>setStatus("Could not render sample: "+err.message));
+</script>
