@@ -37,7 +37,16 @@ def _font_dirs() -> List[str]:
             os.path.expanduser("~/Library/Fonts")]
 
 
+def _family_token(name: str) -> str:
+    base = _strip_subset(name).lower()
+    for w in ("bold", "italic", "oblique", "regular", "semibold", "black",
+              "heavy", "light", "medium", "psmt", "mt", "ps"):
+        base = base.replace(w, "")
+    return re.sub(r"[^a-z0-9]", "", base)
+
+
 def _font_index() -> list:
+    """Index installed fonts, reading the REAL weight/style from each file."""
     global _FONT_INDEX
     if _FONT_INDEX is not None:
         return _FONT_INDEX
@@ -47,35 +56,48 @@ def _font_index() -> list:
             continue
         for root, _dirs, files in os.walk(d):
             for fn in files:
-                if fn.lower().endswith((".ttf", ".otf", ".ttc")):
-                    path = os.path.join(root, fn)
-                    name = fn
-                    try:
-                        name = fitz.Font(fontfile=path).name or fn
-                    except Exception:
-                        pass
-                    key = re.sub(r"[^a-z0-9]", "", (name + fn).lower())
-                    idx.append((key, path))
+                if not fn.lower().endswith((".ttf", ".otf", ".ttc")):
+                    continue
+                path = os.path.join(root, fn)
+                name, bold, italic = fn, None, None
+                try:
+                    f = fitz.Font(fontfile=path)
+                    name = f.name or fn
+                    fl = f.flags or {}
+                    bold = bool(fl.get("bold"))
+                    italic = bool(fl.get("italic"))
+                except Exception:
+                    pass
+                # fall back to name/filename hints if the flags were unreadable
+                hint = (name + " " + fn).lower()
+                if bold is None:
+                    bold = ("bold" in hint or re.search(r"\bbd\b|b\.ttf", hint) is not None)
+                if italic is None:
+                    italic = ("italic" in hint or "oblique" in hint)
+                idx.append({
+                    "fam": _family_token(name) or _family_token(fn),
+                    "bold": bold, "italic": italic, "path": path,
+                })
     _FONT_INDEX = idx
     return idx
 
 
 def _match_system_font(wanted: str, bold: bool, italic: bool) -> Optional[str]:
-    base = _strip_subset(wanted).lower()
-    for w in ("bold", "italic", "oblique", "regular", "psmt", "mt", "ps"):
-        base = base.replace(w, "")
-    base = re.sub(r"[^a-z0-9]", "", base)
+    base = _family_token(wanted)
     if not base:
         return None
-    best, best_score = None, -1
-    for key, path in _font_index():
-        if base in key:
-            score = 10
-            score += 1 if (("bold" in key) == bold) else -1
-            score += 1 if (("italic" in key or "oblique" in key) == italic) else -1
-            if score > best_score:
-                best, best_score = path, score
-    return best
+    cands = [e for e in _font_index()
+             if e["fam"] and (base in e["fam"] or e["fam"] in base)]
+    if not cands:
+        return None
+    # exact weight+style, then weight only, then anything in the family
+    for e in cands:
+        if e["bold"] == bold and e["italic"] == italic:
+            return e["path"]
+    for e in cands:
+        if e["bold"] == bold:
+            return e["path"]
+    return cands[0]["path"]
 
 
 def _builtin_name(bold, italic, serif, mono) -> str:
