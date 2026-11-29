@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal enabledelayedexpansion
 cd /d "%~dp0"
 title PDF Forensics - Compare two PDFs
 
@@ -22,25 +22,34 @@ if not defined PY (
 REM ---- Install libraries if needed -----------------------------------
 if not exist ".deps_installed" (
   echo Installing required libraries ^(first run only^)...
-  %PY% -m pip install --quiet -r requirements.txt || (
+  %PY% -m pip install --quiet -r requirements.txt
+  if errorlevel 1 (
     echo [X] Could not install libraries. Check internet and retry.
-    pause & exit /b 1
+    pause
+    exit /b 1
   )
   echo done > .deps_installed
 )
 
 REM ---- Get the two files ---------------------------------------------
+echo Tip: hold SHIFT, right-click a PDF in Explorer, "Copy as path",
+echo then paste it here.
+echo.
 set "A=%~1"
 set "B=%~2"
-if "%A%"=="" set /p "A=Full path to the ORIGINAL pdf: "
-if "%B%"=="" set /p "B=Full path to the EDITED pdf:   "
-set "A=%A:"=%"
-set "B=%B:"=%"
-if not exist "%A%" ( echo [X] Not found: %A% & pause & exit /b 1 )
-if not exist "%B%" ( echo [X] Not found: %B% & pause & exit /b 1 )
+if not defined A set /p "A=Paste the path to the ORIGINAL pdf: "
+if not defined B set /p "B=Paste the path to the EDITED pdf:   "
+
+if defined A set "A=!A:"=!"
+if defined B set "B=!B:"=!"
+
+if not defined A ( echo [X] No original file given. & pause & exit /b 1 )
+if not defined B ( echo [X] No edited file given.   & pause & exit /b 1 )
+if not exist "!A!" ( echo [X] Not found: !A! & pause & exit /b 1 )
+if not exist "!B!" ( echo [X] Not found: !B! & pause & exit /b 1 )
 
 echo.
-%PY% cli.py diff "%A%" "%B%"
+%PY% cli.py diff "!A!" "!B!"
 
 REM ---- Open newest report + the reports folder -----------------------
 for /f "delims=" %%f in ('dir /b /o-d "reports\*_report.html" 2^>nul') do (
