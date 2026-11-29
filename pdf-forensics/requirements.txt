@@ -1,0 +1,11 @@
+# PDF forensics / tamper-detection tool — pinned dependencies
+pikepdf==10.18.3        # low-level PDF object access; bundles libqpdf (revision recovery works without the qpdf CLI)
+pypdf==6.1.3            # reader, AcroForm/signature field access
+PyMuPDF==1.26.5         # rendering, font listing, text geometry
+pdfplumber==0.11.7      # per-character geometry extraction
+Pillow==11.3.0          # image diff for the visual comparison
+reportlab==4.4.4        # used only by the test suite to generate sample PDFs
+
+# Optional system dependency: the `qpdf` command-line tool.
+# If present it is used for an extra structural check in the incremental-saves
+# module. If absent, the bundled libqpdf (via pikepdf) is used instead.
